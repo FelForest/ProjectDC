@@ -4,9 +4,10 @@ using UnityEngine;
 
 public class MapManager : Singleton<MapManager>
 {
-    public const int FloorCount = 15;
-    public const int RoomCountPerFloor = 7;
-    public const int PathCount = 6;
+    [Header("맵 생성 설정 (시작방과 보스방 제외)")]
+    [SerializeField, Min(1)] private int stageCount = 10;
+    [SerializeField, Range(1, 10)] private int roomCountPerFloor = 7;
+    [SerializeField, Min(1)] private int pathCount = 6;
 
     [Header("맵 생성 확인")]
     [SerializeField] private int previewSeed = 12345;
@@ -19,26 +20,42 @@ public class MapManager : Singleton<MapManager>
     public void GenerateMap(int seed, Difficulty difficulty)
     {
         // 유효한 결과만 현재 맵으로 교체한다.
-        CurrentMap = CreateMap(seed, difficulty);
+        CurrentMap = CreateMap(seed, difficulty, stageCount, roomCountPerFloor, pathCount);
         OnMapGenerated?.Invoke(CurrentMap);
     }
 
-    public static MapLayout CreateMap(int seed, Difficulty difficulty)
+    public static MapLayout CreateMap(int seed, Difficulty difficulty,
+        int stageCount = 10, int roomCountPerFloor = 7, int pathCount = 6)
     {
+        if (stageCount < 1 || stageCount > int.MaxValue / 10 - 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(stageCount));
+        }
+        if (roomCountPerFloor < 1 || roomCountPerFloor > 10)
+        {
+            throw new ArgumentOutOfRangeException(nameof(roomCountPerFloor));
+        }
+        if (pathCount < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(pathCount));
+        }
+
         // 전역 난수를 사용하지 않아 다른 시스템의 추첨 순서에 영향을 받지 않는다.
         var random = new System.Random(seed);
         var rooms = new Dictionary<int, RoomInfo>();
         var edges = new List<MapConnection>();
-        var edgeKeys = new HashSet<int>();
+        var edgeKeys = new HashSet<(int, int)>();
+        int startId = GetRoomId(0, roomCountPerFloor / 2);
+        rooms.Add(startId, new RoomInfo(startId, DeriveRoomSeed(seed, startId), 0, RoomType.Start));
         int firstStartPosition = -1;
 
-        for (int path = 0; path < PathCount; path++)
+        for (int path = 0; path < pathCount; path++)
         {
             int position;
-            if (path == 1)
+            if (path == 1 && roomCountPerFloor > 1)
             {
-                // 두 번째 경로는 첫 시작 위치를 건너뛰어 서로 다른 시작방을 보장한다.
-                position = random.Next(RoomCountPerFloor - 1);
+                // 두 경로 이상이면 첫 스테이지에서 서로 다른 선택지를 보장한다.
+                position = random.Next(roomCountPerFloor - 1);
                 if (position >= firstStartPosition)
                 {
                     position++;
@@ -46,21 +63,22 @@ public class MapManager : Singleton<MapManager>
             }
             else
             {
-                position = random.Next(RoomCountPerFloor);
+                position = random.Next(roomCountPerFloor);
                 if (path == 0)
                 {
                     firstStartPosition = position;
                 }
             }
-            AddRoom(rooms, seed, 0, position);
+            AddRoom(rooms, seed, 1, position);
+            AddConnection(edges, edgeKeys, startId, GetRoomId(1, position));
 
-            for (int floor = 0; floor < FloorCount - 1; floor++)
+            for (int floor = 1; floor < stageCount; floor++)
             {
                 int fromId = GetRoomId(floor, position);
                 var candidates = new List<int>(3);
                 for (int nextPosition = position - 1; nextPosition <= position + 1; nextPosition++)
                 {
-                    if (nextPosition < 0 || nextPosition >= RoomCountPerFloor)
+                    if (nextPosition < 0 || nextPosition >= roomCountPerFloor)
                     {
                         continue;
                     }
@@ -78,11 +96,11 @@ public class MapManager : Singleton<MapManager>
             }
         }
 
-        int bossId = GetRoomId(FloorCount, RoomCountPerFloor / 2);
+        int bossId = GetRoomId(stageCount + 1, roomCountPerFloor / 2);
         rooms.Add(bossId, new RoomInfo(bossId, DeriveRoomSeed(seed, bossId), 0, RoomType.Boss));
         foreach (var room in rooms.Values)
         {
-            if (room.Floor == FloorCount - 1)
+            if (room.Floor == stageCount)
             {
                 AddConnection(edges, edgeKeys, room.Id, bossId);
             }
@@ -93,7 +111,7 @@ public class MapManager : Singleton<MapManager>
         orderedRooms.Sort((a, b) => a.Id.CompareTo(b.Id));
         edges.Sort((a, b) => a.FromId != b.FromId
             ? a.FromId.CompareTo(b.FromId) : a.ToId.CompareTo(b.ToId));
-        var map = new MapLayout(seed, difficulty, 1, orderedRooms, edges);
+        var map = new MapLayout(seed, difficulty, 1, orderedRooms, edges, stageCount, roomCountPerFloor);
         if (!ValidateMap(map, out string error))
         {
             throw new InvalidOperationException($"맵 생성 규칙 오류: {error}");
@@ -128,9 +146,9 @@ public class MapManager : Singleton<MapManager>
         }
     }
 
-    private static void AddConnection(List<MapConnection> edges, HashSet<int> keys, int fromId, int toId)
+    private static void AddConnection(List<MapConnection> edges, HashSet<(int, int)> keys, int fromId, int toId)
     {
-        if (keys.Add(fromId * 1000 + toId))
+        if (keys.Add((fromId, toId)))
         {
             edges.Add(new MapConnection(fromId, toId));
         }
@@ -177,10 +195,12 @@ public class MapManager : Singleton<MapManager>
                 error = "방이 없거나 ID가 중복되었습니다.";
                 return false;
             }
-            if (room.RoomNumber < 0 || room.RoomNumber >= RoomCountPerFloor
-                || room.Floor < 0 || room.Floor > FloorCount
+            if (room.RoomNumber < 0 || room.RoomNumber >= map.RoomCountPerFloor
+                || room.Floor < 0 || room.Floor > map.BossFloor
                 || room.Id != GetRoomId(room.Floor, room.RoomNumber)
-                || room.IsBoss != (room.Floor == FloorCount))
+                || (room.Type == RoomType.Start) != (room.Floor == 0)
+                || room.IsBoss != (room.Floor == map.BossFloor)
+                || ((room.Floor == 0 || room.IsBoss) && room.RoomNumber != map.RoomCountPerFloor / 2))
             {
                 error = $"방 {room.Id}의 좌표 또는 보스 구분이 잘못되었습니다.";
                 return false;
@@ -197,13 +217,13 @@ public class MapManager : Singleton<MapManager>
                 bossCount++;
             }
         }
-        if (startCount < 2 || bossCount != 1)
+        if (startCount != 1 || bossCount != 1)
         {
-            error = "시작방은 2개 이상, 보스방은 1개여야 합니다.";
+            error = "시작방과 보스방은 각각 1개여야 합니다.";
             return false;
         }
 
-        var keys = new HashSet<int>();
+        var keys = new HashSet<(int, int)>();
         var checkedEdges = new List<MapConnection>();
         foreach (var edge in map.Connections)
         {
@@ -215,8 +235,8 @@ public class MapManager : Singleton<MapManager>
             var from = rooms[edge.FromId];
             var to = rooms[edge.ToId];
             if (to.Floor != from.Floor + 1
-                || (!to.IsBoss && Math.Abs(to.RoomNumber - from.RoomNumber) > 1)
-                || !keys.Add(edge.FromId * 1000 + edge.ToId))
+                || (from.Floor != 0 && !to.IsBoss && Math.Abs(to.RoomNumber - from.RoomNumber) > 1)
+                || !keys.Add((edge.FromId, edge.ToId)))
             {
                 error = "진행 방향, 인접 조건 또는 연결 중복 규칙에 어긋납니다.";
                 return false;
@@ -261,7 +281,7 @@ public class MapManager : Singleton<MapManager>
         foreach (var room in CurrentMap.Rooms)
         {
             Vector3 position = transform.position + new Vector3(room.Floor * previewSpacing.x,
-                (room.RoomNumber - RoomCountPerFloor / 2) * previewSpacing.y, 0f);
+                CurrentMap.GetRowOffset(room.Id) * previewSpacing.y, 0f);
             positions.Add(room.Id, position);
             Gizmos.color = room.IsBoss ? Color.red : room.Floor == 0 ? Color.green : Color.white;
             Gizmos.DrawSphere(position, room.IsBoss ? 0.25f : 0.15f);
@@ -291,16 +311,28 @@ public sealed class MapLayout
     public int Seed { get; }
     public Difficulty Difficulty { get; }
     public int GenerationAttempts { get; }
+    public int StageCount { get; }
+    public int BossFloor => StageCount + 1;
+    public int RoomCountPerFloor { get; }
     public IReadOnlyList<RoomInfo> Rooms { get; }
     public IReadOnlyList<MapConnection> Connections { get; }
 
     public MapLayout(int seed, Difficulty difficulty, int generationAttempts,
-        List<RoomInfo> rooms, List<MapConnection> connections)
+        List<RoomInfo> rooms, List<MapConnection> connections, int stageCount, int roomCountPerFloor)
     {
+        StageCount = stageCount;
+        RoomCountPerFloor = roomCountPerFloor;
         Seed = seed;
         Difficulty = difficulty;
         GenerationAttempts = generationAttempts;
         Rooms = new List<RoomInfo>(rooms).AsReadOnly();
         Connections = new List<MapConnection>(connections).AsReadOnly();
+    }
+
+    public float GetRowOffset(int roomId)
+    {
+        // 짝수 칸에서도 시작방과 보스방은 중앙에 놓는다.
+        int floor = roomId / 10;
+        return floor == 0 || floor == BossFloor ? 0f : roomId % 10 - (RoomCountPerFloor - 1) * 0.5f;
     }
 }

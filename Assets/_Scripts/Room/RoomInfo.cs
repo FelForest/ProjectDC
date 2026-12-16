@@ -9,7 +9,8 @@ public enum RoomType
     Shop = 2,
     Elite = 3,
     Rest = 4,
-    Boss = 5
+    Boss = 5,
+    Start = 6
 }
 
 public enum RoomStatus

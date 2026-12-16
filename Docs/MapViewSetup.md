@@ -1,5 +1,11 @@
 # 맵 UI 설정과 사용
 
+## DevScene에서 미리보기
+
+Play를 누르면 DevMapScreen이 Normal 난이도의 맵을 자동 생성한다. 좌측 상단에서 시드를 확인하고 우측의 '새 맵 생성'으로 다시 뽑는다. 시작방을 누르면 다음 선택지가 열린다. 이 동작은 개발용이며 전투나 보상을 실행하지 않는다.
+
+MapBackground는 화면에 고정한다. 투명한 MapViewport가 빈 공간에서도 가로 드래그를 받는다. 스크롤 영역의 위치와 크기는 MapViewport의 RectTransform으로, 방과 연결선의 상대 위치는 MapView의 Offset으로 조정한다. 새 맵 생성 시 스크롤은 시작점으로 돌아간다.
+
 ## 구성
 - MapManager: RoomInfo 목록과 연결 데이터를 생성한다.
 - MapView: 데이터로 RoomView와 연결선 Image를 생성하고 좌표를 배치한다.
@@ -20,11 +26,11 @@ MapView가 켜질 때 같은 맵이 이미 표시 중이라면 선택 상태를 
 ## 선택 흐름
 초기에는 첫 층만 Available, 나머지는 Locked이다. Available인 방을 누르면 해당 방을 Selected, 나머지를 Locked로 바꾸고 MapView.OnRoomSelected(int roomId)를 호출한다.
 
-RoomManager는 아직 비어 있으므로 실제 입장 연결은 이번 구현에 포함하지 않았다. 향후 RoomManager에서 OnRoomSelected를 구독하고 CurrentMap.Rooms에서 해당 ID의 방 정보를 조회해 입장을 처리한다. 방 완료 조건을 충족하면 MapView.ShowNextRooms(roomId)를 호출한다. 연결된 다음 방만 Available이 된다. UI를 닫았다 켜는 것만으로 방이 완료되지는 않는다.
+실제 방 입장 연동은 보류 중이다. 인게임에서는 방 완료 조건을 충족한 뒤 MapView.ShowNextRooms(roomId)를 호출한다. 연결된 다음 방만 Available이 된다. UI를 닫았다 켜는 것만으로 방이 완료되지는 않는다.
 
 외부에서 SetRoomSelectionState(roomId, state)를 사용해 개별 표시 상태를 바꿀 수 있다. 이 API와 ShowNextRooms는 표현 계층이므로 방 완료·이동 규칙 자체는 RoomManager에서 판단해야 한다.
 
-RoomView.SelectionState는 맵 선택 상태이며 RoomInfo.InitialStatus와는 별개다. 현재 생성기는 보스 이외의 방 타입을 Unassigned로 생성하므로 방 종류 배정 전에는 기본 아이콘이 표시된다.
+RoomView.SelectionState는 맵 선택 상태이며 RoomInfo.InitialStatus와는 별개다. 시작방과 보스방 사이의 일반 방 타입은 현재 Unassigned이며 기본 아이콘이 표시된다.
 
 ## 확인할 동작
 - 컴파일 검증: 오류 0개, 기존 경고 20개.

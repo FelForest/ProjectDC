@@ -13,12 +13,18 @@ public class MapView : MonoBehaviour
     [SerializeField] private RoomIconSet roomIcons;
 
     [Header("배치")]
-    [SerializeField] private Vector2 roomSpacing = new Vector2(140f, 90f);
-    [SerializeField] private Vector2 padding = new Vector2(60f, 60f);
+    [Tooltip("인접한 방 중심 사이의 가로·세로 간격")]
+    [SerializeField] private Vector2 roomSpacing = new Vector2(180f, 120f);
+    [Tooltip("콘텐츠 가장자리에서 바깥쪽 방의 중심까지의 거리")]
+    [SerializeField] private Vector2 padding = new Vector2(100f, 80f);
+    [Tooltip("방과 연결선을 함께 이동합니다. 오른쪽과 위쪽이 양수입니다.")]
+    [SerializeField] private Vector2 offset = Vector2.zero;
+    [SerializeField] private Vector2 roomSize = new Vector2(100f, 100f);
     [SerializeField, Min(1f)] private float lineWidth = 3f;
     [SerializeField] private Color lineColor = new Color(0.6f, 0.6f, 0.6f);
 
     private readonly Dictionary<int, RoomView> _roomViews = new();
+    private readonly List<Image> _lines = new();
     private RectTransform _generatedRoot;
     private MapLayout _map;
 
@@ -58,10 +64,6 @@ public class MapView : MonoBehaviour
         {
             throw new InvalidOperationException("MapView에 RoomView 프리팹과 RoomIconSet을 연결해야 합니다.");
         }
-        if (roomSpacing.x <= 0f || roomSpacing.y <= 0f || padding.x < 0f || padding.y < 0f)
-        {
-            throw new InvalidOperationException("방 간격은 양수, 여백은 0 이상이어야 합니다.");
-        }
         if (content == null)
         {
             content = GetComponent<RectTransform>();
@@ -69,11 +71,6 @@ public class MapView : MonoBehaviour
 
         Clear();
         _map = map;
-        content.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,
-            MapManager.FloorCount * roomSpacing.x + padding.x * 2f);
-        content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
-            (MapManager.RoomCountPerFloor - 1) * roomSpacing.y + padding.y * 2f);
-
         _generatedRoot = CreateLayer("생성된 맵", content);
         RectTransform lines = CreateLayer("연결선", _generatedRoot);
         RectTransform rooms = CreateLayer("방", _generatedRoot);
@@ -81,7 +78,7 @@ public class MapView : MonoBehaviour
         // 연결선을 먼저 만들어 방 아이콘 뒤에 표시한다.
         foreach (var edge in map.Connections)
         {
-            CreateLine(edge, lines);
+            _lines.Add(CreateLine(edge, lines));
         }
         foreach (var info in map.Rooms)
         {
@@ -91,12 +88,53 @@ public class MapView : MonoBehaviour
             rect.anchorMin = new Vector2(0f, 0.5f);
             rect.anchorMax = new Vector2(0f, 0.5f);
             rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.anchoredPosition = GetRoomPosition(info.Id);
             view.Setup(info, roomIcons, info.Floor == 0
                 ? RoomSelectionState.Available : RoomSelectionState.Locked);
             view.OnSelected += HandleRoomSelected;
             _roomViews.Add(info.Id, view);
             view.gameObject.SetActive(true);
+        }
+        ApplyLayout();
+    }
+
+#if UNITY_EDITOR
+    private bool _layoutDirty;
+
+    private void OnValidate()
+    {
+        roomSpacing = Vector2.Max(Vector2.one, roomSpacing);
+        roomSize = Vector2.Max(Vector2.one, roomSize);
+        padding = Vector2.Max(Vector2.zero, padding);
+        _layoutDirty = true;
+    }
+
+    private void LateUpdate()
+    {
+        if (_layoutDirty && _map != null)
+        {
+            ApplyLayout();
+            _layoutDirty = false;
+        }
+    }
+#endif
+
+    private void ApplyLayout()
+    {
+        content.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,
+            _map.BossFloor * roomSpacing.x + padding.x * 2f);
+        content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
+            (_map.RoomCountPerFloor - 1) * roomSpacing.y + padding.y * 2f);
+        _generatedRoot.anchoredPosition = offset;
+
+        foreach (var pair in _roomViews)
+        {
+            var rect = (RectTransform)pair.Value.transform;
+            rect.sizeDelta = roomSize;
+            rect.anchoredPosition = GetRoomPosition(pair.Key);
+        }
+        for (int i = 0; i < _lines.Count; i++)
+        {
+            UpdateLine(_map.Connections[i], _lines[i]);
         }
     }
 
@@ -145,6 +183,7 @@ public class MapView : MonoBehaviour
             }
         }
         _roomViews.Clear();
+        _lines.Clear();
         _map = null;
         if (_generatedRoot != null)
         {
@@ -192,7 +231,7 @@ public class MapView : MonoBehaviour
     private Vector2 GetRoomPosition(int roomId)
     {
         return new Vector2(padding.x + roomId / 10 * roomSpacing.x,
-            (roomId % 10 - MapManager.RoomCountPerFloor / 2) * roomSpacing.y);
+            _map.GetRowOffset(roomId) * roomSpacing.y);
     }
 
     private static RectTransform CreateLayer(string layerName, RectTransform parent)
@@ -207,11 +246,10 @@ public class MapView : MonoBehaviour
         return rect;
     }
 
-    private void CreateLine(MapConnection edge, RectTransform parent)
+    private static Image CreateLine(MapConnection edge, RectTransform parent)
     {
         var line = new GameObject($"연결_{edge.FromId}_{edge.ToId}", typeof(RectTransform), typeof(Image));
         var image = line.GetComponent<Image>();
-        image.color = lineColor;
         image.raycastTarget = false;
 
         var rect = (RectTransform)line.transform;
@@ -219,6 +257,13 @@ public class MapView : MonoBehaviour
         rect.anchorMin = new Vector2(0f, 0.5f);
         rect.anchorMax = new Vector2(0f, 0.5f);
         rect.pivot = new Vector2(0.5f, 0.5f);
+        return image;
+    }
+
+    private void UpdateLine(MapConnection edge, Image image)
+    {
+        image.color = lineColor;
+        var rect = image.rectTransform;
         Vector2 from = GetRoomPosition(edge.FromId);
         Vector2 to = GetRoomPosition(edge.ToId);
         Vector2 direction = to - from;
