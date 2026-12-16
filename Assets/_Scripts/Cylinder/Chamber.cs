@@ -69,7 +69,12 @@ public class Chamber : MonoBehaviour, IPointerEnterHandler, IDropHandler
 
     public void OnDrop(PointerEventData eventData)
     {
-        if (eventData.pointerDrag.TryGetComponent<CartridgeSlot>(out var slot))
+        if (IsLoaded || eventData.pointerDrag == null)
+        {
+            return;
+        }
+
+        if (eventData.pointerDrag.TryGetComponent<CartridgeSlot>(out var slot) && slot.Bullet != null)
         {
             Load(slot.RemoveBullet());
         }

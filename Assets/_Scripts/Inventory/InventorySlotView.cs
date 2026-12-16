@@ -32,15 +32,19 @@ public class InventorySlotView : MonoBehaviour , IDropHandler, IBeginDragHandler
 
     public virtual void OnDrop(PointerEventData eventData)
     {
-        InventorySlotView slotView = eventData.pointerDrag.GetComponent<InventorySlotView>();
-        if (slotView != this)
+        if (item != null)
         {
-            Item item = slotView.item;
-            Item temp = item;
-
-            Setup(item);
-            slotView.Setup(temp);
+            return;
         }
+
+        var source = eventData.pointerDrag?.GetComponent<InventorySlotView>();
+        if (source == null || source == this || source.item == null)
+        {
+            return;
+        }
+
+        Setup(source.item);
+        source.Setup(null);
     }
 
     public void OnBeginDrag(PointerEventData eventData)

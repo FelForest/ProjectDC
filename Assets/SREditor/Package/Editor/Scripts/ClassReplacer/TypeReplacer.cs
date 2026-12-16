@@ -7,8 +7,10 @@ namespace SerializeReferenceEditor.Editor.ClassReplacer
 	{
 		public static bool ReplaceTypeInFile(string path, string oldTypePattern, string newTypePattern)
 		{
-			if (AssetDatabase.IsValidFolder(path))
+			if (AssetDatabase.IsValidFolder(path) || !File.Exists(path))
+			{
 				return false;
+			}
 			
 			string content = File.ReadAllText(path);
 			bool wasModified = false;

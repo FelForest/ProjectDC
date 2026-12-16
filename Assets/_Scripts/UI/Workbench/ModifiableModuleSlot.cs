@@ -19,13 +19,20 @@ public class ModifiableModuleSlot : ModuleSlot, IDropHandler
 
     public void OnDrop(PointerEventData eventData)
     {
-        var draggedSlot = eventData.pointerDrag?.GetComponent<ModuleInventorySlot>();
-
-        if (draggedSlot != null && draggedSlot.Module != null)
+        if (Module != null)
         {
-            ChangeModule(draggedSlot.Module);
-            ModuleManager.Instance.RemoveModule(draggedSlot.Module);
-            draggedSlot.Setup(null);
+            return;
         }
+
+        var draggedSlot = eventData.pointerDrag?.GetComponent<ModuleInventorySlot>();
+        if (draggedSlot == null || draggedSlot.Module == null)
+        {
+            return;
+        }
+
+        var module = draggedSlot.Module;
+        ChangeModule(module);
+        ModuleManager.Instance.RemoveModule(module);
+        draggedSlot.Setup(null);
     }
 }
