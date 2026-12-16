@@ -12,9 +12,10 @@ public class ObjectDrag : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDr
 
     public void OnDrag(PointerEventData eventData)
     {
-        Vector3 mousePosition = Input.mousePosition;
-        mousePosition.z = Camera.main.WorldToScreenPoint(Object.transform.position).z;
-        Object.transform.position = Camera.main.ScreenToWorldPoint(mousePosition);
+        var dragCamera = Camera.main;
+        Vector3 pointerPosition = eventData.position;
+        pointerPosition.z = dragCamera.WorldToScreenPoint(Object.transform.position).z;
+        Object.transform.position = dragCamera.ScreenToWorldPoint(pointerPosition);
     }
 
     public void OnBeginDrag(PointerEventData eventData)
