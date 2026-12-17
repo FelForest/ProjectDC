@@ -45,6 +45,7 @@ public class MapManager : Singleton<MapManager>
         var rooms = new Dictionary<int, RoomInfo>();
         var edges = new List<MapConnection>();
         var edgeKeys = new HashSet<(int, int)>();
+        var edgesByFloor = CreateFloorLists(stageCount);
         int startId = GetRoomId(0, roomCountPerFloor / 2);
         rooms.Add(startId, new RoomInfo(startId, DeriveRoomSeed(seed, startId), 0, RoomType.Start));
         int firstStartPosition = -1;
@@ -75,6 +76,7 @@ public class MapManager : Singleton<MapManager>
             for (int floor = 1; floor < stageCount; floor++)
             {
                 int fromId = GetRoomId(floor, position);
+                var floorEdges = edgesByFloor[floor];
                 var candidates = new List<int>(3);
                 for (int nextPosition = position - 1; nextPosition <= position + 1; nextPosition++)
                 {
@@ -82,7 +84,7 @@ public class MapManager : Singleton<MapManager>
                     {
                         continue;
                     }
-                    if (!CrossesExisting(rooms, edges, floor, position, nextPosition))
+                    if (!CrossesExisting(rooms, floorEdges, position, nextPosition))
                     {
                         candidates.Add(nextPosition);
                     }
@@ -91,7 +93,7 @@ public class MapManager : Singleton<MapManager>
                 // 인접 위치로만 연결하므로 같은 위치로 직진하는 후보는 항상 남는다.
                 int next = candidates[random.Next(candidates.Count)];
                 AddRoom(rooms, seed, floor + 1, next);
-                AddConnection(edges, edgeKeys, fromId, GetRoomId(floor + 1, next));
+                AddConnection(edges, edgeKeys, fromId, GetRoomId(floor + 1, next), floorEdges);
                 position = next;
             }
         }
@@ -146,24 +148,35 @@ public class MapManager : Singleton<MapManager>
         }
     }
 
-    private static void AddConnection(List<MapConnection> edges, HashSet<(int, int)> keys, int fromId, int toId)
+    // 인접한 두 층 사이의 선만 서로 교차할 수 있다.
+    // 시작방과 보스방의 선은 한 점을 공유하므로 중간 층만 저장한다.
+    private static List<MapConnection>[] CreateFloorLists(int stageCount)
+    {
+        var lists = new List<MapConnection>[stageCount];
+        for (int floor = 1; floor < stageCount; floor++)
+        {
+            lists[floor] = new List<MapConnection>();
+        }
+        return lists;
+    }
+
+    private static void AddConnection(List<MapConnection> edges, HashSet<(int, int)> keys,
+        int fromId, int toId, List<MapConnection> floorEdges = null)
     {
         if (keys.Add((fromId, toId)))
         {
-            edges.Add(new MapConnection(fromId, toId));
+            var edge = new MapConnection(fromId, toId);
+            edges.Add(edge);
+            floorEdges?.Add(edge);
         }
     }
 
-    private static bool CrossesExisting(Dictionary<int, RoomInfo> rooms, List<MapConnection> edges,
-        int floor, int fromPosition, int toPosition)
+    private static bool CrossesExisting(Dictionary<int, RoomInfo> rooms,
+        List<MapConnection> floorEdges, int fromPosition, int toPosition)
     {
-        foreach (var edge in edges)
+        foreach (var edge in floorEdges)
         {
             var from = rooms[edge.FromId];
-            if (from.Floor != floor)
-            {
-                continue;
-            }
             var to = rooms[edge.ToId];
             // 양 끝의 위아래 순서가 뒤집히면 교차한다. 같은 선, 분기, 합류는 허용한다.
             if ((fromPosition - from.RoomNumber) * (toPosition - to.RoomNumber) < 0)
@@ -224,7 +237,12 @@ public class MapManager : Singleton<MapManager>
         }
 
         var keys = new HashSet<(int, int)>();
-        var checkedEdges = new List<MapConnection>();
+        if (map.StageCount < 1 || map.StageCount > rooms.Count - 2)
+        {
+            error = "모든 층에 방이 하나 이상 필요합니다.";
+            return false;
+        }
+        var checkedByFloor = CreateFloorLists(map.StageCount);
         foreach (var edge in map.Connections)
         {
             if (edge == null || !rooms.ContainsKey(edge.FromId) || !rooms.ContainsKey(edge.ToId))
@@ -241,12 +259,16 @@ public class MapManager : Singleton<MapManager>
                 error = "진행 방향, 인접 조건 또는 연결 중복 규칙에 어긋납니다.";
                 return false;
             }
-            if (!to.IsBoss && CrossesExisting(rooms, checkedEdges, from.Floor, from.RoomNumber, to.RoomNumber))
+            if (from.Floor > 0 && !to.IsBoss)
             {
-                error = "X자로 교차하는 연결이 있습니다.";
-                return false;
+                var floorEdges = checkedByFloor[from.Floor];
+                if (CrossesExisting(rooms, floorEdges, from.RoomNumber, to.RoomNumber))
+                {
+                    error = "X자로 교차하는 연결이 있습니다.";
+                    return false;
+                }
+                floorEdges.Add(edge);
             }
-            checkedEdges.Add(edge);
             outgoing[from.Id]++;
             incoming[to.Id]++;
         }
