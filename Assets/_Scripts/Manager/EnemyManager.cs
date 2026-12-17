@@ -4,91 +4,87 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 
-public class EnemyManager : Singleton<EnemyManager>
+public sealed class EnemyManager : IDisposable
 {
+    private readonly List<Enemy> living = new();
+    private readonly List<Enemy> spawned = new();
+    private readonly Player player;
     public event Action OnAllEnemiesDefeated;
+    public int Count => living.Count;
 
-    private readonly List<Enemy> _enemies = new();
-    
-    // 몬스터 들에게 건내줄 플레이어
-    [SerializeField] private Player player;
-
-    void Start()
+    public EnemyManager(Player player)
     {
-        player = FindFirstObjectByType<Player>();
-    }
-    
-    public void Register(Enemy enemy)
-    {
-        _enemies.Add(enemy);
+        this.player = player;
     }
 
-    public void ReportDeath(Enemy enemy)
+    public void Spawn(Enemy template, Vector3 position)
     {
-        _enemies.Remove(enemy);
+        var enemy = UnityEngine.Object.Instantiate(template, position, template.transform.rotation);
+        spawned.Add(enemy);
+        living.Add(enemy);
+        enemy.OnDeath += ReportDeath;
+        enemy.gameObject.SetActive(true);
+    }
 
-        if (_enemies.Count == 0)
+    private void ReportDeath(Enemy enemy)
+    {
+        if (!living.Remove(enemy))
+        {
+            return;
+        }
+        enemy.OnDeath -= ReportDeath;
+        if (living.Count == 0)
         {
             OnAllEnemiesDefeated?.Invoke();
-            Debug.Log("All Enemies Defeated");
         }
     }
 
-    public async UniTask Behave(CancellationToken token)
+    public UniTask BeforeAct(CancellationToken token)
     {
-        await BeforeAct(token);
-        await Act(token);
-        await AfterAct(token);
+        return RunPhase(token, enemy => enemy.BeforeAct(token));
     }
-    
-    // 몬스터 사전
-    private async UniTask BeforeAct(CancellationToken token)
+    public UniTask Act(CancellationToken token)
     {
-        //Debug.Log("Before Act");
-        
-        // 각 행동 하고 나서 적등 상태가 달라 질 수 있어서 복사
-        List<Enemy> enemies = new(_enemies);
-        List<UniTask> tasks = new(enemies.Count);
-        
-        foreach (Enemy enemy in enemies)
+        return RunPhase(token, enemy => enemy.Act(player, token));
+    }
+    public UniTask AfterAct(CancellationToken token)
+    {
+        return RunPhase(token, enemy => enemy.AfterAct(token));
+    }
+
+    private async UniTask RunPhase(CancellationToken token, Func<Enemy, UniTask> run)
+    {
+        token.ThrowIfCancellationRequested();
+        var tasks = new List<UniTask>(living.Count);
+        // 턴 시작 효과로 적이 사망하면 목록이 즉시 바뀔 수 있다.
+        foreach (var enemy in living.ToArray())
         {
-            tasks.Add(enemy.BeforeAct(token));
+            if (token.IsCancellationRequested)
+            {
+                break;
+            }
+            if (enemy != null && !enemy.IsDead)
+            {
+                tasks.Add(run(enemy));
+            }
         }
-
         await UniTask.WhenAll(tasks);
-        
+        token.ThrowIfCancellationRequested();
     }
-    
-    // 몬스터 행동
-    private async UniTask Act(CancellationToken token)
+
+    public void Dispose()
     {
-        //Debug.Log("Act");
-        
-        List<Enemy> enemies = new(_enemies);
-        List<UniTask> tasks = new(enemies.Count);
-
-        foreach (Enemy enemy in enemies)
+        foreach (var enemy in spawned)
         {
-            tasks.Add(enemy.Act(player, token));
+            if (enemy == null)
+            {
+                continue;
+            }
+            enemy.OnDeath -= ReportDeath;
+            enemy.gameObject.SetActive(false);
+            UnityEngine.Object.Destroy(enemy.gameObject);
         }
-
-        await UniTask.WhenAll(tasks);
-    }
-    
-    
-    // 몬스터 사후 
-    private async UniTask AfterAct(CancellationToken token)
-    {
-        //Debug.Log("After Act");
-        
-        List<Enemy> enemies = new(_enemies);
-        List<UniTask> tasks = new(enemies.Count);
-
-        foreach (Enemy enemy in enemies)
-        {
-            tasks.Add(enemy.AfterAct(token));
-        }
-
-        await UniTask.WhenAll(tasks);
+        living.Clear();
+        spawned.Clear();
     }
 }

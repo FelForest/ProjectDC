@@ -1,18 +1,16 @@
 using UnityEngine;
 
-[RequireComponent(typeof(HealthComponent))]
 [RequireComponent(typeof(StatComponent))]
 
 public abstract class Character : MonoBehaviour, IDamageable, IEffectReceiver
 {
-    protected HealthComponent _healthComponent;
+    public HealthStat Health => Stat.GetStat<HealthStat>();
     public StatComponent Stat { get; protected set; }
     
     [SerializeField] private HPUI healthUI;
     
     void Awake()
     {
-        _healthComponent = GetComponent<HealthComponent>();
         Stat = GetStatComponent();
         Stat.Setup();
         
@@ -28,13 +26,18 @@ public abstract class Character : MonoBehaviour, IDamageable, IEffectReceiver
     {
         int calculatedDamage = Stat.CalculateDamage(damage);
         
-        _healthComponent.TakeDamage(calculatedDamage);
+        if (calculatedDamage < 0)
+        {
+            // 기존 음수 피해의 회복 동작을 유지한다.
+            Health.Heal(calculatedDamage == int.MinValue ? int.MaxValue : -calculatedDamage);
+            return;
+        }
+        Health.TakeDamage(calculatedDamage);
     }
 
     protected virtual void Initialize()
     {
-        healthUI?.Initialized(_healthComponent);
-        _healthComponent.Initialize(Stat.GetMaxHealth());
+        healthUI?.Initialized(Health);
     }
 
     

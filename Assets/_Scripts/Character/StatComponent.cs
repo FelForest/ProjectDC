@@ -1,32 +1,53 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
-public class StatComponent : MonoBehaviour
+[DisallowMultipleComponent]
+public sealed class StatComponent : MonoBehaviour
 {
+    private readonly Dictionary<Type, StatBase> stats = new();
+
     [field: SerializeField] public CharacterStatData CharacterData { get; private set; }
-    
-    
-    private int _maxHealth;
-    public string Name { get; private set; }
-    public Sprite Image { get; private set; }
-    
-    public virtual void Setup()
-    {
-        _maxHealth = CharacterData.MaxHealth;
-        
-        Name = CharacterData.Name;
-        Image = CharacterData.Image;
-    }
-    
-    public int GetMaxHealth()
-    {
-        return _maxHealth;
-    }
+    public string Name => CharacterData.Name;
+    public Sprite Image => CharacterData.Image;
     
     public int CalculateDamage(int damage)
     {
-        // 값 처리
-        int finalDamage = damage;
-        
-        return finalDamage;
+        return damage;
+    }
+
+    public void Setup()
+    {
+        stats.Clear();
+        foreach (var definition in CharacterData.Stats)
+        {
+            if (definition == null)
+            {
+                continue;
+            }
+
+            var stat = definition.CreateStat();
+            if (!stats.TryAdd(stat.GetType(), stat))
+            {
+                Debug.LogWarning($"중복 스탯은 첫 설정만 사용합니다. {stat.GetType().Name}", this);
+            }
+        }
+    }
+
+    public bool TryGetStat<T>(out T stat) where T : StatBase
+    {
+        if (stats.TryGetValue(typeof(T), out var value))
+        {
+            stat = (T)value;
+            return true;
+        }
+
+        stat = null;
+        return false;
+    }
+
+    public T GetStat<T>() where T : StatBase
+    {
+        return (T)stats[typeof(T)];
     }
 }

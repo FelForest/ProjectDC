@@ -2,35 +2,32 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 
+[RequireComponent(typeof(EnemyController), typeof(EnemyAnimationController))]
 public class Enemy : Character
 {
     public EnemyAnimationController AnimationController { get; private set; }
     public bool IsDead { get; private set; }
     private readonly CancellationTokenSource _deathCts = new();
-    [SerializeField] private EnemyActionProvider actionProvider;
-    [SerializeField] private EnemyBehavior behavior;
+    [SerializeField, Min(1)] private int actionCount = 1;
+    private EnemyController controller;
+    public EnemyMovement Movement { get; private set; }
     [SerializeField] private BuffUIController buffUIController;
     
     public BuffController BuffController { get; private set; }
-    
-    public EnemyStatComponent EnemyStat => (EnemyStatComponent)Stat;
-    
-    
-    
-    void Start()
-    {
-        Register();
-    }
+
+    public event System.Action<Enemy> OnDeath;
 
     protected override void Initialize()
     {
         base.Initialize();
+        controller = GetComponent<EnemyController>();
         AnimationController = GetComponent<EnemyAnimationController>();
-        if (AnimationController == null)
+        Movement = GetComponent<EnemyMovement>();
+        if (Movement != null)
         {
-            AnimationController = gameObject.AddComponent<EnemyAnimationController>();
+            Movement.Init(Stat);
         }
-        
+
         BuffController = GetComponent<BuffController>();
 
         if (BuffController == null)
@@ -39,15 +36,13 @@ public class Enemy : Character
         }
     }
 
-    // 나중에는 외부에서 호출용
-    public void Register()
-    {
-        EnemyManager.Instance.Register(this);
-    }
-
     void OnEnable()
     {
-        _healthComponent.OnDeath += Dead;
+        if (Movement != null)
+        {
+            Movement.OnMove += AnimationController.SetMoving;
+        }
+        Health.OnDeath += Dead;
         AnimationController.OnDeathAnimationCompleted += FinishDeath;
         if (buffUIController != null)
         {
@@ -58,7 +53,11 @@ public class Enemy : Character
 
     void OnDisable()
     {
-        _healthComponent.OnDeath -= Dead;
+        if (Movement != null)
+        {
+            Movement.OnMove -= AnimationController.SetMoving;
+        }
+        Health.OnDeath -= Dead;
         AnimationController.OnDeathAnimationCompleted -= FinishDeath;
         if (buffUIController != null)
         {
@@ -80,7 +79,7 @@ public class Enemy : Character
             c.enabled = false;
         }
         AnimationController.PlayDeath();
-        EnemyManager.Instance.ReportDeath(this);
+        OnDeath?.Invoke(this);
     }
 
     void FinishDeath()
@@ -131,13 +130,30 @@ public class Enemy : Character
         }
         token.ThrowIfCancellationRequested();
 
-        // 나중에
-        IEnemyAction action = behavior.GetAction(this, target, token);
-
         using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(token, _deathCts.Token, this.GetCancellationTokenOnDestroy());
         try
         {
-            await action.Execute(linkedCts.Token);
+            for (int remaining = actionCount; remaining > 0; remaining--)
+            {
+                // 한 행동권당 이동 후 재선택을 한 번만 허용한다.
+                for (int attempt = 0; attempt < 2; attempt++)
+                {
+                    linkedCts.Token.ThrowIfCancellationRequested();
+                    if (IsDead || target == null)
+                    {
+                        return;
+                    }
+                    var action = controller.Select(this, target);
+                    if (action == null)
+                    {
+                        return;
+                    }
+                    if (await action.Execute(this, target, linkedCts.Token))
+                    {
+                        break;
+                    }
+                }
+            }
         }
         catch (System.OperationCanceledException) when (IsDead && !token.IsCancellationRequested)
         {

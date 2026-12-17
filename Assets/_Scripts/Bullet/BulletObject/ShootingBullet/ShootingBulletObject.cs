@@ -1,3 +1,4 @@
+using System.Threading;
 using ShootingBullet;
 using Effects;
 using System.Collections;
@@ -30,6 +31,14 @@ public class ShootingBulletObject : BulletObject
         _collision.OnBulletHit -= ApplyEffect;
     }
     
+    private void Update()
+    {
+        if (battleToken.IsCancellationRequested)
+        {
+            Destroy(gameObject);
+        }
+    }
+
     public void Fire()
     {
         _movement.Fire();
@@ -43,8 +52,11 @@ public class ShootingBulletObject : BulletObject
         body.color = bullet.BodyColor;
     }
     
-    public void Setup(Character owner)
+    private CancellationToken battleToken;
+
+    public void Setup(Character owner, CancellationToken token = default)
     {
+        battleToken = token;
         Owner = owner;
         _collision.Initialized(Bullet.Stat.Penetration);
     }
@@ -52,7 +64,7 @@ public class ShootingBulletObject : BulletObject
     // 총알에 있는 effect를 들고와서 receiver에 적용
     void ApplyEffect(IEffectReceiver receiver)
     {
-        if (BattleSystem.Instance != null && BattleSystem.Instance.IsBattleOver)
+        if (battleToken.IsCancellationRequested)
         {
             return;
         }

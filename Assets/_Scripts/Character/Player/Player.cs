@@ -7,10 +7,33 @@ public class Player : Character, ITurnActor
 {
     [SerializeField] private GameObject bulletPosition;
     [SerializeField] private Cylinder cylinder;
+    private CancellationToken battleToken;
+
+    public void BeginBattle(CancellationToken token)
+    {
+        battleToken = token;
+        if (pile == null || pile.PlayerPile.Count == 0)
+        {
+            Setup();
+        }
+        else
+        {
+            pile.ResetBattle();
+        }
+    }
+
+    public void EndBattle()
+    {
+        if (cylinder != null)
+        {
+            cylinder.ResetBattle();
+        }
+    }
+
     public void Fire(Bullet bullet)
     {
         ShootingBulletObject bulletObject = BulletObjectCreator.Instance.CreateBulletObject<ShootingBulletObject>(bullet, bulletPosition.transform);
-        bulletObject.Setup(this);
+        bulletObject.Setup(this, battleToken);
         bulletObject.Fire();
     }
 
@@ -35,15 +58,10 @@ public class Player : Character, ITurnActor
             
             pile = pillObject.AddComponent<BattlePile>();
         }
-        
-        
-        if (pile)
+
+        if (Stat.CharacterData is PlayerData playerData)
         {
-            var playerStat = Stat as PlayerStatComponent;
-            if (playerStat != null && playerStat.TryGetPlayerData(out PlayerData playerData))
-            {
-                pile.Setup(playerData.Bullets);
-            }
+            pile.Setup(playerData.Bullets);
         }
     }
 

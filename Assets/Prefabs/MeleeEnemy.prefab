@@ -148,11 +148,9 @@ GameObject:
   - component: {fileID: 446075119004517395}
   - component: {fileID: 6781588528731719022}
   - component: {fileID: 2552530024486152170}
-  - component: {fileID: 4249646553079379266}
   - component: {fileID: 120046647357743458}
   - component: {fileID: 6343621429563720754}
   - component: {fileID: 6351760491561349588}
-  - component: {fileID: 420744381143862869}
   - component: {fileID: 7270051525410383169}
   - component: {fileID: 4466573381044381151}
   - component: {fileID: 8913931692955415295}
@@ -258,18 +256,6 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
---- !u!114 &4249646553079379266
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3778285972403531764}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6b8ad946325300f41975e901c96f6fdb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!114 &120046647357743458
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -279,10 +265,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 3778285972403531764}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 95fcdd0798baa3c45b62fab2900064d7, type: 3}
+  m_Script: {fileID: 11500000, guid: 91bbe7c574af79b45a4c702b4a36c93f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  <CharacterData>k__BackingField: {fileID: 0}
+  <CharacterData>k__BackingField: {fileID: 11400000, guid: c35c771b82413b549ad321c76022d368, type: 2}
 --- !u!114 &6343621429563720754
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -296,8 +282,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   healthUI: {fileID: 1428841441792980178}
-  actionProvider: {fileID: 0}
-  behavior: {fileID: 6351760491561349588}
+  actionCount: 1
   buffUIController: {fileID: 0}
 --- !u!114 &6351760491561349588
 MonoBehaviour:
@@ -311,20 +296,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e52454f0a5e2f864398f035a62c73e4e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  attackAction: {fileID: 420744381143862869}
-  moveAction: {fileID: 7270051525410383169}
---- !u!114 &420744381143862869
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3778285972403531764}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 33b4a24aaf273b74287c739b6d816ace, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  selector:
+    rid: 2001
+  references:
+    version: 2
+    RefIds:
+    - rid: 2001
+      type: {class: MeleeSelector, ns: , asm: Assembly-CSharp}
+      data:
+        attackAction:
+          rid: 2002
+        moveToTargetAction:
+          rid: 2003
+    - rid: 2002
+      type: {class: MeleeAttackAction, ns: , asm: Assembly-CSharp}
+      data:
+        effects:
+        - rid: 2004
+    - rid: 2003
+      type: {class: MoveToTargetAction, ns: , asm: Assembly-CSharp}
+      data: {}
+    - rid: 2004
+      type: {class: AttackDamage, ns: Effects, asm: Assembly-CSharp}
+      data: {}
 --- !u!114 &7270051525410383169
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -1,31 +1,41 @@
-
 using UnityEngine;
 
 public class HPUI : MonoBehaviour
 {
     protected int MaxHealth;
     protected int CurrentHealth;
-    
-    void ChangeMaxHealth(int maxHealth)
+    private HealthStat health;
+
+    public void Initialized(HealthStat stat)
     {
-        MaxHealth = maxHealth;
+        Unbind();
+        health = stat;
+        health.OnHealthChanged += ChangeHealth;
+        ChangeHealth(health.CurrentHealth, health.MaxHealth);
+    }
+
+    private void ChangeHealth(int current, int max)
+    {
+        CurrentHealth = current;
+        MaxHealth = max;
         UpdateHP();
     }
 
-    void ChangeCurrentHealth(int currentHealth)
+    private void Unbind()
     {
-        CurrentHealth = currentHealth;
-        UpdateHP();
+        if (health != null)
+        {
+            health.OnHealthChanged -= ChangeHealth;
+            health = null;
+        }
     }
 
-    public void Initialized(HealthComponent healthComponent)
+    private void OnDestroy()
     {
-        healthComponent.OnHealthChange += ChangeCurrentHealth;
-        healthComponent.OnHealthChangeMax += ChangeMaxHealth;
+        Unbind();
     }
 
     protected virtual void UpdateHP()
     {
-        
     }
 }

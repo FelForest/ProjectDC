@@ -1,16 +1,13 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using UnityEngine;
-
-public struct EnemyActionContext
-{
-    public Enemy instigator;
-    public Character target;
-}
 
 public interface IEnemyAction
 {
-    UniTask Execute(CancellationToken token);
-    
-    void Setup(Enemy enemy,  Character target);
+    // false이면 같은 행동권으로 한 번 더 선택할 수 있다.
+    UniTask<bool> Execute(Enemy instigator, Character target, CancellationToken token);
+}
+
+public interface IEnemyBehaviorSelector
+{
+    IEnemyAction Select(Enemy instigator, Character target);
 }

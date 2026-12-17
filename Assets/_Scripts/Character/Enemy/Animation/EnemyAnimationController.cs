@@ -13,6 +13,13 @@ public class EnemyAnimationController : MonoBehaviour
     [SerializeField] private string deathState = "Death";
 
     public event Action OnDeathAnimationCompleted;
+    public event Action OnActionTiming;
+
+    // 기존 Attack.anim의 타격 프레임에서 호출한다.
+    public void Attack()
+    {
+        OnActionTiming?.Invoke();
+    }
     private bool _isDead;
     private bool _deathCompleted;
 

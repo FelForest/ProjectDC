@@ -14,7 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   <Name>k__BackingField: 
   <Image>k__BackingField: {fileID: 0}
-  <MaxHealth>k__BackingField: 20
   <Bullets>k__BackingField:
   - {fileID: 11400000, guid: af578a9c63b4fbe46a927173a5442966, type: 2}
   - {fileID: 11400000, guid: af578a9c63b4fbe46a927173a5442966, type: 2}
@@ -22,5 +21,18 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b79f15986d7c00544afc1e4e710a8bbb, type: 2}
   - {fileID: 11400000, guid: b79f15986d7c00544afc1e4e710a8bbb, type: 2}
   - {fileID: 11400000, guid: b79f15986d7c00544afc1e4e710a8bbb, type: 2}
-  <DrawCount>k__BackingField: 6
-  <MaxDrawCount>k__BackingField: 10
+  stats:
+  - rid: 1001
+  - rid: 1003
+  references:
+    version: 2
+    RefIds:
+    - rid: 1001
+      type: {class: DrawStatData, ns: , asm: Assembly-CSharp}
+      data:
+        drawCount: 6
+        maxDrawCount: 10
+    - rid: 1003
+      type: {class: HealthStatData, ns: , asm: Assembly-CSharp}
+      data:
+        maxHealth: 20

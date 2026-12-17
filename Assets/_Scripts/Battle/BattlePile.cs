@@ -37,6 +37,11 @@ public class BattlePile : MonoBehaviour
     public void Setup(List<BulletData> bulletData)
     {
         CreatePlayerPile(bulletData);
+        ResetBattle();
+    }
+
+    public void ResetBattle()
+    {
         
         _drawPile = new List<Bullet>(_playerPile);
         

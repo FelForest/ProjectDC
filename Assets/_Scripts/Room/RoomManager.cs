@@ -3,6 +3,40 @@ using UnityEngine;
 
 public class RoomManager : MonoBehaviour
 {
+    [SerializeField] private BattleRoomView battleView;
+    [SerializeField] private bool enterBattleOnStart;
+    private readonly RoomFactory factory = new();
+
+    private void Awake()
+    {
+        factory.Register<BattleRoom>(RoomType.Battle);
+        factory.Register<BattleRoom>(RoomType.Elite);
+        factory.Register<BattleRoom>(RoomType.Boss);
+    }
+
+    private void Start()
+    {
+        // 독립 전투 테스트 씬에서만 사용한다.
+        if (enterBattleOnStart)
+        {
+            TryEnterRoom(new RoomInfo(0, 0, 0, RoomType.Battle));
+        }
+    }
+
+    public bool TryEnterRoom(RoomInfo info)
+    {
+        return factory.TryCreate(info, out var room) && TryEnterRoom(room);
+    }
+
+    private void StartBattle()
+    {
+        if (battleView == null)
+        {
+            throw new InvalidOperationException("BattleRoomView가 연결되지 않았습니다.");
+        }
+        battleView.Open((BattleRoom)CurrentRoom);
+    }
+
     public RoomBase CurrentRoom { get; private set; }
     public RoomStatus CurrentStatus { get; private set; } = RoomStatus.Ready;
     public event Action<int> OnRoomCompleted;
@@ -20,6 +54,10 @@ public class RoomManager : MonoBehaviour
         room.OnCompleted += HandleRoomCompleted;
         try
         {
+            if (room is BattleRoom battle)
+            {
+                battle.OnBattleRequested += StartBattle;
+            }
             room.Enter();
             return true;
         }
@@ -55,12 +93,20 @@ public class RoomManager : MonoBehaviour
         }
 
         room.OnCompleted -= HandleRoomCompleted;
+        if (room is BattleRoom battle)
+        {
+            battle.OnBattleRequested -= StartBattle;
+            if (battleView != null)
+            {
+                battleView.Close();
+            }
+        }
         CurrentRoom = null;
         CurrentStatus = RoomStatus.Ready;
         room.Exit();
     }
 
-    private void OnDestroy()
+    private void OnDisable()
     {
         ExitRoom();
     }

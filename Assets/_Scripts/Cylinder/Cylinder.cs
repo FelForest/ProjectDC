@@ -38,6 +38,21 @@ public class Cylinder : MonoBehaviour
         Setup();
     }
 
+    public void ResetBattle()
+    {
+        if (cylinder != null)
+        {
+            Setup();
+        }
+        foreach (var chamber in chambers)
+        {
+            if (chamber != null)
+            {
+                chamber.ResetBattle();
+            }
+        }
+    }
+
     public async UniTask Fire(CancellationToken token)
     {
         if (_canFire)

@@ -5,24 +5,8 @@ using UnityEngine.UI;
 
 public class RewardSystem : Singleton<RewardSystem>
 {
-    private BattleSystem _battleSystem;
+    public event Action OnRewardFinished;
 
-    void OnEnable()
-    {
-        _battleSystem = FindFirstObjectByType<BattleSystem>();
-        if (_battleSystem != null)
-        {
-            _battleSystem.OnVictory += SetReward;
-        }
-    }
-
-    void OnDisable()
-    {
-        if (_battleSystem != null)
-        {
-            _battleSystem.OnVictory -= SetReward;
-        }
-    }
     // 기본 보상은 총알
     // 정예를 잡으면 모듈 확정 , 일반 잡을 시 계이지가 있어서 그거 만족하면 모듈 추가로 추기
 
@@ -33,7 +17,7 @@ public class RewardSystem : Singleton<RewardSystem>
     [SerializeField] private GameObject moduleReward;
     [SerializeField] private TextMeshProUGUI nextBtnText;
     
-    void SetReward()
+    public void SetReward()
     {
         //SetBulletReward();
         
@@ -72,7 +56,16 @@ public class RewardSystem : Singleton<RewardSystem>
     
     public void FinishReward()
     {
-        moduleReward.SetActive(false);
+        Hide();
+        OnRewardFinished?.Invoke();
+    }
+
+    public void Hide()
+    {
+        if (moduleReward != null)
+        {
+            moduleReward.SetActive(false);
+        }
     }
     
     

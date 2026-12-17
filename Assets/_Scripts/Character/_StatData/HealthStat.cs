@@ -1,0 +1,65 @@
+using System;
+using UnityEngine;
+
+[Serializable]
+public sealed class HealthStatData : StatDataBase
+{
+    [SerializeField, Min(1)] private int maxHealth = 10;
+
+    public HealthStatData()
+    {
+    }
+
+    public HealthStatData(int maxHealth)
+    {
+        this.maxHealth = maxHealth;
+    }
+
+    public override StatBase CreateStat()
+    {
+        return new HealthStat(maxHealth);
+    }
+}
+
+public sealed class HealthStat : StatBase
+{
+    public int MaxHealth { get; }
+    public int CurrentHealth { get; private set; }
+    public bool IsDead => CurrentHealth == 0;
+
+    public event Action OnDeath;
+    public event Action<int, int> OnHealthChanged;
+
+    public HealthStat(int maxHealth)
+    {
+        MaxHealth = Mathf.Max(0, maxHealth);
+        CurrentHealth = MaxHealth;
+    }
+
+    public void TakeDamage(int damage)
+    {
+        if (IsDead || damage <= 0)
+        {
+            return;
+        }
+
+        CurrentHealth = Mathf.Max(0, CurrentHealth - damage);
+        bool died = IsDead;
+        OnHealthChanged?.Invoke(CurrentHealth, MaxHealth);
+        if (died)
+        {
+            OnDeath?.Invoke();
+        }
+    }
+
+    public void Heal(int amount)
+    {
+        if (IsDead || amount <= 0 || CurrentHealth == MaxHealth)
+        {
+            return;
+        }
+
+        CurrentHealth += Mathf.Min(amount, MaxHealth - CurrentHealth);
+        OnHealthChanged?.Invoke(CurrentHealth, MaxHealth);
+    }
+}

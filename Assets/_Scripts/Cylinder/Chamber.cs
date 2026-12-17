@@ -53,6 +53,17 @@ public class Chamber : MonoBehaviour, IPointerEnterHandler, IDropHandler
         return bullet;
     }
 
+    public void ResetBattle()
+    {
+        _bullet = null;
+        if (_bulletObject == null)
+        {
+            return;
+        }
+        _bulletObject.Fire();
+        _bulletObject.Empty();
+    }
+
     public void Empty()
     {
         if (_bulletObject)

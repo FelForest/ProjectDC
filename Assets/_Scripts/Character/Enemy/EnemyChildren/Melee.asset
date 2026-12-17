@@ -14,11 +14,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   <Name>k__BackingField: "\uADFC\uC811 \uC801"
   <Image>k__BackingField: {fileID: 0}
-  <MaxHealth>k__BackingField: 10
   <Prefab>k__BackingField: {fileID: 6343621429563720754, guid: 4e8620dc079b85448a4580fe691ef1ae, type: 3}
-  <AttackRange>k__BackingField: 3
-  <AttackDamage>k__BackingField: 0
-  <MoveDistance>k__BackingField: 3
-  <MoveSpeed>k__BackingField: 5
+  <Role>k__BackingField: 1
+  stats:
+  - rid: 1001
+  - rid: 1002
+  - rid: 1003
   <CurrencyMin>k__BackingField: 0
   <CurrencyMax>k__BackingField: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 1001
+      type: {class: AttackStatData, ns: , asm: Assembly-CSharp}
+      data:
+        attackDamage: 5
+        attackRange: 3
+    - rid: 1002
+      type: {class: MovementStatData, ns: , asm: Assembly-CSharp}
+      data:
+        moveDistance: 3
+        moveSpeed: 5
+    - rid: 1003
+      type: {class: HealthStatData, ns: , asm: Assembly-CSharp}
+      data:
+        maxHealth: 10

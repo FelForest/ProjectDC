@@ -41,7 +41,7 @@ public class EnemySpawner : MonoBehaviour
         return false;
     }
 
-    void Start()
+    public void Spawn(EnemyManager enemies)
     {
         ExpandArea(areaSize);
         for (int i = 0; i < maxTryCount; i++)
@@ -49,7 +49,7 @@ public class EnemySpawner : MonoBehaviour
             if (TryGetSpawnPosition(out Vector3 spawnPosition))
             {
                 spawnPosition.y = spawnArea.bounds.min.y;
-                Instantiate(enemyPrefab, spawnPosition, Quaternion.identity);
+                enemies.Spawn(enemyPrefab, spawnPosition);
             }
             else
             {

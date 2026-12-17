@@ -3,13 +3,13 @@ using UnityEngine;
 
 public class PlayerBulletController : MonoBehaviour
 {
-    [SerializeField] private PlayerStatComponent stat;
+    [SerializeField] private StatComponent stat;
     [SerializeField] private BattlePile pile;
 
     
     public bool TryDraw(out List<Bullet> bullets)
     {
-        return pile.TryDraw(stat.DrawCount, out bullets);
+        return pile.TryDraw(stat.GetStat<DrawStat>().DrawCount, out bullets);
     }
 
     public void Discard(Bullet bullet)
@@ -19,6 +19,6 @@ public class PlayerBulletController : MonoBehaviour
 
     void Awake()
     {
-        stat = GetComponent<PlayerStatComponent>();
+        stat = GetComponent<StatComponent>();
     }
 }

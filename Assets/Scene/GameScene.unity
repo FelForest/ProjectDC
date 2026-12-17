@@ -2037,7 +2037,6 @@ MonoBehaviour:
   singletons:
   - {fileID: 867593136}
   - {fileID: 1350574465}
-  - {fileID: 1290230995}
   - {fileID: 904212078}
   - {fileID: 412831840}
 --- !u!1 &315742204
@@ -3240,7 +3239,6 @@ GameObject:
   - component: {fileID: 688981272}
   - component: {fileID: 688981274}
   - component: {fileID: 688981273}
-  - component: {fileID: 688981277}
   - component: {fileID: 688981281}
   - component: {fileID: 688981275}
   - component: {fileID: 688981278}
@@ -3366,18 +3364,6 @@ MonoBehaviour:
   bulletPosition: {fileID: 1241276735}
   cylinder: {fileID: 574214055}
   pile: {fileID: 1893130530}
---- !u!114 &688981277
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 688981271}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6b8ad946325300f41975e901c96f6fdb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!70 &688981278
 CapsuleCollider2D:
   m_ObjectHideFlags: 0
@@ -3438,7 +3424,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 688981271}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 848a9e80b34899845b2679b8c0058832, type: 3}
+  m_Script: {fileID: 11500000, guid: 91bbe7c574af79b45a4c702b4a36c93f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   <CharacterData>k__BackingField: {fileID: 11400000, guid: f82481f5665a6474199736612db0ef43, type: 2}
@@ -6441,7 +6427,7 @@ GameObject:
   - component: {fileID: 1290230994}
   - component: {fileID: 1290230995}
   m_Layer: 0
-  m_Name: EnemyManager
+  m_Name: RoomManager
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6471,10 +6457,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 1290230993}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7d4fa39c1bbb12544992e9d67c0ceb63, type: 3}
+  m_Script: {fileID: 11500000, guid: 3005e7a0e044cf04490123778ebf5fc3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  player: {fileID: 0}
+  battleView: {fileID: 1885852269}
+  enterBattleOnStart: 1
 --- !u!1 &1316729449
 GameObject:
   m_ObjectHideFlags: 0
@@ -7480,7 +7467,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 1885852269}
-        m_TargetAssemblyTypeName: TurnSystem, Assembly-CSharp
+        m_TargetAssemblyTypeName: BattleRoomView, Assembly-CSharp
         m_MethodName: TurnEnd
         m_Mode: 1
         m_Arguments:
@@ -11819,7 +11806,7 @@ GameObject:
   - component: {fileID: 1885852268}
   - component: {fileID: 1885852269}
   m_Layer: 0
-  m_Name: TurnSystem
+  m_Name: BattleRoomView
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11849,14 +11836,16 @@ MonoBehaviour:
   m_GameObject: {fileID: 1885852267}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0198845e478b6cf4aad06785f1383bdc, type: 3}
+  m_Script: {fileID: 11500000, guid: 5d87b45e6f5f4156aa1f3845cb32cbb5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   cartridgeBelt: {fileID: 1156231420}
   turnText: {fileID: 1799250106}
   player: {fileID: 688981275}
-  enemyManager: {fileID: 1290230995}
-  battleSystem: {fileID: 0}
+  enemyTemplates:
+  - {fileID: 454485972}
+  spawner: {fileID: 1610699832}
+  rewards: {fileID: 0}
 --- !u!1 &1893130528
 GameObject:
   m_ObjectHideFlags: 0
@@ -12572,6 +12561,10 @@ PrefabInstance:
     - target: {fileID: 3040901423985560747, guid: 4e8620dc079b85448a4580fe691ef1ae, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: 0.00000014901161
+      objectReference: {fileID: 0}
+    - target: {fileID: 3778285972403531764, guid: 4e8620dc079b85448a4580fe691ef1ae, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3778285972403531764, guid: 4e8620dc079b85448a4580fe691ef1ae, type: 3}
       propertyPath: m_Name

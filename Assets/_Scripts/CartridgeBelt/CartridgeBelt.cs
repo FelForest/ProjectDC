@@ -2,11 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using Unity.VisualScripting.Dependencies.Sqlite;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.Splines;
-using UnityEngine.UI;
 
 public class CartridgeBelt : MonoBehaviour
 {
@@ -57,19 +54,20 @@ public class CartridgeBelt : MonoBehaviour
     // 생성 -> 위치 업데이트 방식으로 구현하기
     // 일단 생성 하고 원하는 위치에 가는거 부터 하기
     
-    public async UniTask FillCartridgeSlots(CancellationTokenSource cts)
+    public async UniTask FillCartridgeSlots(CancellationToken battleToken)
     {
-        if (!CanChangeSlots)
-        {
-            return;
-        }
-
         using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(
-            cts.Token,
+            battleToken,
             this.GetCancellationTokenOnDestroy()
         );
 
-        CancellationToken token = linkedCts.Token;
+        var token = linkedCts.Token;
+        // 직전 방에서 취소된 리필의 finally가 끝난 뒤 시작한다.
+        if (!CanChangeSlots)
+        {
+            await UniTask.WaitUntil(() => CanChangeSlots, cancellationToken: token);
+        }
+        token.ThrowIfCancellationRequested();
         
         try
         {
@@ -77,10 +75,10 @@ public class CartridgeBelt : MonoBehaviour
 
             Vector3 startPosition = GetSlotPosition(0);
 
-            await ClearCartridgeSlots(cts);
+            await ClearCartridgeSlots(token);
             
             // 여기에 필요한 총알 갯수가 적으면 가져오기
-            bullets = await ReFillBullet(cts);
+            bullets = await ReFillBullet(token);
 
             for (int i = StartSlotIndex; i > EndSlotIndex; i--)
             {
@@ -101,12 +99,12 @@ public class CartridgeBelt : MonoBehaviour
                 }
 
                 Vector3 splinePosition = GetSlotPosition(i);
-                UpdateSlotPosition(cartridge, splinePosition, cts).Forget();
+                UpdateSlotPosition(cartridge, splinePosition, battleToken).Forget();
 
-                await UniTask.Delay(100, cancellationToken: cts.Token);
+                await UniTask.Delay(100, cancellationToken: token);
             }
 
-            await UniTask.Yield(cts.Token);
+            await UniTask.Yield(token);
         }
         finally
         {
@@ -116,13 +114,28 @@ public class CartridgeBelt : MonoBehaviour
         
     }
 
+    public void ResetBattle()
+    {
+        foreach (var slot in visibleSlots)
+        {
+            if (slot == null)
+            {
+                continue;
+            }
+            slot.gameObject.SetActive(false);
+            Destroy(slot.gameObject);
+        }
+        visibleSlots.Clear();
+        bullets = null;
+    }
+
     void SetupBullet(CartridgeSlot cartridge, Bullet bullet)
     {
         cartridge.AddBullet(bullet);
     }
     
 
-    async UniTask UpdateSlotPosition(CartridgeSlot slot, Vector3 targetPosition, CancellationTokenSource cts)
+    async UniTask UpdateSlotPosition(CartridgeSlot slot, Vector3 targetPosition, CancellationToken token)
     {
         // time = distance / speed
         
@@ -131,7 +144,7 @@ public class CartridgeBelt : MonoBehaviour
         while (slot != null && Vector3.Distance(slot.transform.localPosition, targetPosition) > Mathf.Epsilon)
         {
             slot.transform.localPosition = Vector3.MoveTowards(slot.transform.localPosition,  targetPosition, 1.0f * Time.deltaTime);
-            await UniTask.Yield(cts.Token);
+            await UniTask.Yield(token);
         }
 
         if (slot != null)
@@ -140,7 +153,7 @@ public class CartridgeBelt : MonoBehaviour
         }
     }
 
-    async UniTask ClearCartridgeSlots(CancellationTokenSource cts)
+    async UniTask ClearCartridgeSlots(CancellationToken token)
     {
         if (visibleSlots.Count == 0)
         {
@@ -151,7 +164,7 @@ public class CartridgeBelt : MonoBehaviour
         
         foreach (CartridgeSlot cartridge in visibleSlots)
         {
-            tasks.Add(ReleaseSlot(cartridge, cts));
+            tasks.Add(ReleaseSlot(cartridge, token));
         }
 
         await UniTask.WhenAll(tasks);
@@ -160,12 +173,13 @@ public class CartridgeBelt : MonoBehaviour
     }
     
     
-    async UniTask ReleaseSlot(CartridgeSlot cartridge, CancellationTokenSource cts)
+    async UniTask ReleaseSlot(CartridgeSlot cartridge, CancellationToken token)
     {
         Vector3 endPosition = GetSlotPosition(TotalSlotCount - 1);
         
-        await UpdateSlotPosition(cartridge, endPosition, cts);
+        await UpdateSlotPosition(cartridge, endPosition, token);
         
+        token.ThrowIfCancellationRequested();
         // 버린 더미로 반환
         if (cartridge.Bullet != null)
         {
@@ -178,9 +192,9 @@ public class CartridgeBelt : MonoBehaviour
         }
     }
 
-    async UniTask<List<Bullet>> ReFillBullet(CancellationTokenSource cts)
+    async UniTask<List<Bullet>> ReFillBullet(CancellationToken token)
     {
-        await UniTask.Delay(100, cancellationToken: cts.Token);
+        await UniTask.Delay(100, cancellationToken: token);
 
         if (!bulletController.TryDraw(out List<Bullet> reFillBullet))
         {

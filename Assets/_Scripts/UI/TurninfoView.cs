@@ -4,10 +4,13 @@ using UnityEngine;
 public class TurninfoView : MonoBehaviour
 {
     [SerializeField] private TextMeshProUGUI turnText;
+    [SerializeField] private BattleRoomView battleView;
 
-    void UpdateText()
+    public void UpdateText()
     {
-        turnText.text = TurnSystem.Instance.TurnCount.ToString();
+        if (turnText != null)
+        {
+            turnText.text = battleView?.CurrentBattle?.Turns.TurnCount.ToString() ?? string.Empty;
+        }
     }
-    
 }
