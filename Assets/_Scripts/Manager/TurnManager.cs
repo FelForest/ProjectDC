@@ -10,6 +10,7 @@ public sealed class TurnManager
     private readonly CartridgeBelt belt;
 
     public int TurnCount { get; private set; }
+    public bool IsPlayerActing { get; private set; }
     public event Action<int> OnTurnChanged;
 
     public TurnManager(Player player, EnemyManager enemies, CartridgeBelt belt)
@@ -32,13 +33,29 @@ public sealed class TurnManager
     public async UniTask RunTurn(CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        await player.Behave(token);
+        IsPlayerActing = true;
+        try
+        {
+            await player.Behave(token);
+        }
+        finally
+        {
+            IsPlayerActing = false;
+        }
+
+        token.ThrowIfCancellationRequested();
+        if (enemies.Count == 0)
+        {
+            return;
+        }
+
         await enemies.BeforeAct(token);
         await enemies.Act(token);
         await enemies.AfterAct(token);
         token.ThrowIfCancellationRequested();
 
-        OnTurnChanged?.Invoke(++TurnCount);
+        TurnCount++;
+        OnTurnChanged?.Invoke(TurnCount);
         if (belt != null)
         {
             await belt.FillCartridgeSlots(token);

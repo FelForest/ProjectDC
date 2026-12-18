@@ -122,6 +122,7 @@ public class CartridgeBelt : MonoBehaviour
             {
                 continue;
             }
+            slot.RemoveBullet();
             slot.gameObject.SetActive(false);
             Destroy(slot.gameObject);
         }
@@ -181,13 +182,13 @@ public class CartridgeBelt : MonoBehaviour
         
         token.ThrowIfCancellationRequested();
         // 버린 더미로 반환
-        if (cartridge.Bullet != null)
-        {
-            bulletController.Discard(cartridge.Bullet);
-        }
-
         if (cartridge != null)
         {
+            var bullet = cartridge.RemoveBullet();
+            if (bullet != null)
+            {
+                bulletController.Discard(bullet);
+            }
             Destroy(cartridge.gameObject);
         }
     }

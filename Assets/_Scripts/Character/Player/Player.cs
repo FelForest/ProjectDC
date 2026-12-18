@@ -8,6 +8,7 @@ public class Player : Character, ITurnActor
     public override CharacterData Data => playerData != null ? playerData.CharacterData : throw new System.InvalidOperationException("Player에 PlayerData가 연결되지 않았습니다.");
     [SerializeField] private GameObject bulletPosition;
     [SerializeField] private Cylinder cylinder;
+    private PlayerBulletController bulletController;
     private CancellationToken battleToken;
     public BattlePile Pile { get; } = new();
 
@@ -26,6 +27,7 @@ public class Player : Character, ITurnActor
 
     public void EndBattle()
     {
+        bulletController?.ClearProjectiles();
         if (cylinder != null)
         {
             cylinder.ResetBattle();
@@ -37,16 +39,23 @@ public class Player : Character, ITurnActor
         ShootingBulletObject bulletObject = BulletObjectCreator.Instance.CreateBulletObject<ShootingBulletObject>(bullet, bulletPosition.transform);
         bulletObject.Setup(this, battleToken);
         bulletObject.Fire();
+        bulletController.Register(bulletObject);
     }
 
     public async UniTask Behave(CancellationToken token)
     {
         await cylinder.Fire(token);
+        await bulletController.WaitForAllBulletsAsync(token);
     }
     
     protected override void Initialize()
     {
         base.Initialize();
+        bulletController = GetComponent<PlayerBulletController>();
+        if (bulletController == null)
+        {
+            throw new System.InvalidOperationException("Player에 PlayerBulletController가 필요합니다.");
+        }
 
         if (playerData.BulletSet == null)
         {

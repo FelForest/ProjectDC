@@ -1,15 +1,18 @@
+using System;
 using System.Threading;
 using ShootingBullet;
-using Effects;
-using System.Collections;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 public class ShootingBulletObject : BulletObject
 {
     public Character Owner { get; private set; }
     private ShootingBulletMovement _movement;
     private BulletCollision _collision;
+    public event Action<ShootingBulletObject> OnCompleted;
+    [SerializeField, Min(0.1f)] private float maxLifetime = 3f;
+    private Camera battleCamera;
+    private float expiresAt;
+    private bool inFlight;
     
     [SerializeField] SpriteRenderer head;
     [SerializeField] SpriteRenderer body;
@@ -24,23 +27,59 @@ public class ShootingBulletObject : BulletObject
     void OnEnable()
     {
         _collision.OnBulletHit += ApplyEffect;
+        _collision.OnPenetrationExhausted += Release;
     }
 
     void OnDisable()
     {
         _collision.OnBulletHit -= ApplyEffect;
+        _collision.OnPenetrationExhausted -= Release;
+        // 부모 오브젝트가 외부에서 비활성화되어도 턴 대기를 해제한다.
+        NotifyCompleted();
+    }
+
+    private void NotifyCompleted()
+    {
+        if (!inFlight)
+        {
+            return;
+        }
+
+        inFlight = false;
+        OnCompleted?.Invoke(this);
+    }
+
+    public override void OnDespawn()
+    {
+        NotifyCompleted();
+        _movement.Stop();
+        Owner = null;
+        battleToken = default;
+        expiresAt = 0f;
+        battleCamera = null;
+        OnCompleted = null;
+        base.OnDespawn();
     }
     
     private void Update()
     {
-        if (battleToken.IsCancellationRequested)
+        if (!inFlight)
         {
-            Destroy(gameObject);
+            return;
+        }
+
+        if (battleToken.IsCancellationRequested || Time.time >= expiresAt ||
+            (battleCamera != null && battleCamera.WorldToViewportPoint(transform.position).x > 1f))
+        {
+            Release();
         }
     }
 
     public void Fire()
     {
+        battleCamera = Camera.main;
+        expiresAt = Time.time + maxLifetime;
+        inFlight = true;
         _movement.Fire();
     }
 
@@ -64,7 +103,7 @@ public class ShootingBulletObject : BulletObject
     // 총알에 있는 effect를 들고와서 receiver에 적용
     void ApplyEffect(IEffectReceiver receiver)
     {
-        if (battleToken.IsCancellationRequested)
+        if (!inFlight || battleToken.IsCancellationRequested)
         {
             return;
         }

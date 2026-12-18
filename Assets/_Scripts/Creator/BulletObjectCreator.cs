@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Cysharp.Threading.Tasks.Triggers;
 using UnityEngine;
-using UnityEngine.UI;
 
+[RequireComponent(typeof(PoolManager))]
 public class BulletObjectCreator : Singleton<BulletObjectCreator>
 {
     [SerializeField] private CartridgeBulletObject cartridgeBulletObject;
@@ -11,11 +10,14 @@ public class BulletObjectCreator : Singleton<BulletObjectCreator>
     [SerializeField] private ShootingBulletObject shootingBulletObjectPrefab;
     [SerializeField] private ModuleBullet moduleBulletObjectPrefab;
 
-    private Dictionary<Type, BulletObject> _prefabMap = new Dictionary<Type, BulletObject>();
+    private readonly Dictionary<Type, BulletObject> _prefabMap = new();
+    private PoolManager poolManager;
 
     public override void Setup()
     {
         base.Setup();
+        poolManager = GetComponent<PoolManager>();
+        _prefabMap.Clear();
         
         // 사전 추가
         _prefabMap.Add(typeof(CartridgeBulletObject), cartridgeBulletObject);
@@ -30,16 +32,20 @@ public class BulletObjectCreator : Singleton<BulletObjectCreator>
             Debug.LogError($"[BulletObjectCreator] No prefab registered for type {typeof(T)}");
             return null;
         }
-        T bulletObject = Instantiate(prefab) as T;
-        
-        if (bulletObject != null)
+        if (!poolManager.TryGet(prefab, out var obj))
         {
-            bulletObject.transform.SetParent(parent,false);
-            bulletObject.Setup(bullet);
-            bulletObject.transform.localPosition = localPosition;
-            
+            // 비활성 루트에서 생성해 첫 대여도 Setup 이후에 OnEnable을 호출한다.
+            obj = Instantiate(prefab, poolManager.PoolRoot, false);
+            obj.gameObject.SetActive(false);
+            poolManager.Register(prefab, obj);
         }
-        
-        return bulletObject;
+
+        obj.transform.SetParent(parent, false);
+        obj.transform.SetLocalPositionAndRotation(localPosition, prefab.transform.localRotation);
+        obj.transform.localScale = prefab.transform.localScale;
+        obj.OnSpawn();
+        obj.Setup(bullet);
+        obj.gameObject.SetActive(true);
+        return (T)obj;
     }
 }

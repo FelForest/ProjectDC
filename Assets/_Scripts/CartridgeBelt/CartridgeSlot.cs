@@ -12,6 +12,10 @@ public class CartridgeSlot : SlotBase<Bullet>
     
     public void AddBullet(Bullet bullet)
     {
+        if (_bulletObject != null)
+        {
+            RemoveBullet();
+        }
         Bullet = bullet;
 
         if (bullet != null)
@@ -33,7 +37,12 @@ public class CartridgeSlot : SlotBase<Bullet>
 
         if (_bulletObject != null)
         {
-            _bulletObject.gameObject.SetActive(false);
+            if (TryGetComponent(out ObjectDrag drag))
+            {
+                drag.Object = null;
+            }
+            _bulletObject.Release();
+            _bulletObject = null;
         }
         return remove;
     }

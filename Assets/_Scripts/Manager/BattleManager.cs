@@ -70,6 +70,10 @@ public sealed class BattleManager : IDisposable
         try
         {
             await step(token);
+            if (!IsBattleOver && Enemies.Count == 0)
+            {
+                Finish(true);
+            }
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
@@ -82,8 +86,15 @@ public sealed class BattleManager : IDisposable
 
     private void Victory()
     {
+        // 발사 중에는 실린더 회전과 챔버 정리가 끝난 뒤 Run에서 승리 처리한다.
+        if (Turns.IsPlayerActing)
+        {
+            return;
+        }
+
         Finish(true);
     }
+
     private void Defeat(Player deadPlayer)
     {
         Finish(false);

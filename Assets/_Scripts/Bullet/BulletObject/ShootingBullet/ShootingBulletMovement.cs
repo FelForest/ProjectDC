@@ -20,4 +20,10 @@ public class ShootingBulletMovement : MonoBehaviour
     {
         _rb.linearVelocityX = speed;
     }
+
+    public void Stop()
+    {
+        _rb.linearVelocity = Vector2.zero;
+        _rb.angularVelocity = 0f;
+    }
 }

@@ -22,6 +22,14 @@ public class CartridgeBulletObject : BulletObject, IShowInfo
         IsInCartridge = true;
     }
 
+    public override void OnDespawn()
+    {
+        _slot = null;
+        IsInCartridge = false;
+        _overlappingChambers.Clear();
+        base.OnDespawn();
+    }
+
     public override void Setup(Bullet bullet)
     {
         base.Setup(bullet);

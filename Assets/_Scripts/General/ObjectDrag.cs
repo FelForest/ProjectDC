@@ -12,6 +12,10 @@ public class ObjectDrag : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDr
 
     public void OnDrag(PointerEventData eventData)
     {
+        if (Object == null)
+        {
+            return;
+        }
         var dragCamera = Camera.main;
         Vector3 pointerPosition = eventData.position;
         pointerPosition.z = dragCamera.WorldToScreenPoint(Object.transform.position).z;
@@ -20,12 +24,18 @@ public class ObjectDrag : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDr
 
     public void OnBeginDrag(PointerEventData eventData)
     {
-        _startPosition = Object.transform.position;
+        if (Object != null)
+        {
+            _startPosition = Object.transform.position;
+        }
     }
 
     public void OnEndDrag(PointerEventData eventData)
     {
         OnDragEnd?.Invoke();
-        Object.transform.position = _startPosition;
+        if (Object != null)
+        {
+            Object.transform.position = _startPosition;
+        }
     }
 }
