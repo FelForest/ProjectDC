@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c49f3a624c1e1c439ec4e4063ae9f63, type: 3}
+  m_Name: MeleeEnemyData
+  m_EditorClassIdentifier:
+  <CharacterData>k__BackingField: {fileID: 11400000, guid: c35c771b82413b549ad321c76022d368, type: 2}
+  <Prefab>k__BackingField: {fileID: 6343621429563720754, guid: 4e8620dc079b85448a4580fe691ef1ae, type: 3}

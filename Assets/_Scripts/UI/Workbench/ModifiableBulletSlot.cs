@@ -7,7 +7,7 @@ public class ModifiableBulletSlot : BulletSlot
 
     public void ChangeModule(int index , ModuleBase module)
     {
-        _bullet.Modules[index] = module;
+        _bullet.SetModule(index, module);
         RefreshView();
     }
 }

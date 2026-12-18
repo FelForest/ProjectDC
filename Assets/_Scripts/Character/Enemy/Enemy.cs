@@ -5,8 +5,11 @@ using UnityEngine;
 [RequireComponent(typeof(EnemyController), typeof(EnemyAnimationController))]
 public class Enemy : Character
 {
+    [SerializeField] private CharacterData characterData;
+    public override CharacterData Data => characterData;
+
+    [field: SerializeField] public EnemyType Role { get; private set; }
     public EnemyAnimationController AnimationController { get; private set; }
-    public bool IsDead { get; private set; }
     private readonly CancellationTokenSource _deathCts = new();
     [SerializeField, Min(1)] private int actionCount = 1;
     private EnemyController controller;
@@ -42,7 +45,6 @@ public class Enemy : Character
         {
             Movement.OnMove += AnimationController.SetMoving;
         }
-        Health.OnDeath += Dead;
         AnimationController.OnDeathAnimationCompleted += FinishDeath;
         if (buffUIController != null)
         {
@@ -57,7 +59,6 @@ public class Enemy : Character
         {
             Movement.OnMove -= AnimationController.SetMoving;
         }
-        Health.OnDeath -= Dead;
         AnimationController.OnDeathAnimationCompleted -= FinishDeath;
         if (buffUIController != null)
         {
@@ -66,13 +67,8 @@ public class Enemy : Character
         }
     }
 
-    void Dead()
+    protected override void OnDead()
     {
-        if (IsDead)
-        {
-            return;
-        }
-        IsDead = true;
         _deathCts.Cancel();
         foreach (var c in GetComponentsInChildren<Collider2D>())
         {
@@ -87,19 +83,11 @@ public class Enemy : Character
         Destroy(gameObject);
     }
 
-    void OnDestroy()
+    protected override void OnDestroy()
     {
+        base.OnDestroy();
         _deathCts.Cancel();
         _deathCts.Dispose();
-    }
-
-    public override void TakeDamage(int damage)
-    {
-        if (IsDead)
-        {
-            return;
-        }
-        base.TakeDamage(damage);
     }
 
     public async UniTask BeforeAct(CancellationToken token)

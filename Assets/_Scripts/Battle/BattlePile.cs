@@ -1,17 +1,12 @@
 using System.Collections.Generic;
-using UnityEngine;
+using Random = UnityEngine.Random;
 
-// 전투에서 사용되는 덱들을 관리하기 위한 것
-// Draw, Discard, Exhaust
-
-
-
-public class BattlePile : MonoBehaviour
+public class BattlePile
 {
-    private List<Bullet> _drawPile = new List<Bullet>();
-    private List<Bullet> _discardPile = new List<Bullet>();
-    private List<Bullet> _hand = new List<Bullet>();
-    private List<Bullet> _playerPile = new List<Bullet>();
+    private readonly List<Bullet> _drawPile = new();
+    private readonly List<Bullet> _discardPile = new();
+    private readonly List<Bullet> _hand = new();
+    private readonly List<Bullet> _playerPile = new();
     
     public IReadOnlyList<Bullet> DrawPile => _drawPile;
     public IReadOnlyList<Bullet> DiscardPile => _discardPile;
@@ -19,31 +14,49 @@ public class BattlePile : MonoBehaviour
     public IReadOnlyList<Bullet> PlayerPile => _playerPile;
 
 
-    public void Initialize()
-    {
-        
-    }
+    public event System.Action OnPlayerBulletChanged;
 
-    private void CreatePlayerPile(List<BulletData> bulletData)
+    public void Setup(IReadOnlyList<BulletData> bulletData)
     {
         _playerPile.Clear();
+        _drawPile.Clear();
+        _discardPile.Clear();
+        _hand.Clear();
         
         foreach (var data in bulletData)
         {
             _playerPile.Add(new Bullet(data));
         }
+        OnPlayerBulletChanged?.Invoke();
     }
 
-    public void Setup(List<BulletData> bulletData)
+    public void AddBullet(Bullet bullet)
     {
-        CreatePlayerPile(bulletData);
-        ResetBattle();
+        if (bullet == null || _playerPile.Contains(bullet))
+        {
+            return;
+        }
+
+        _playerPile.Add(bullet);
+        OnPlayerBulletChanged?.Invoke();
+    }
+
+    public bool RemoveBullet(Bullet bullet)
+    {
+        if (!_playerPile.Remove(bullet))
+        {
+            return false;
+        }
+
+        OnPlayerBulletChanged?.Invoke();
+        return true;
     }
 
     public void ResetBattle()
     {
         
-        _drawPile = new List<Bullet>(_playerPile);
+        _drawPile.Clear();
+        _drawPile.AddRange(_playerPile);
         
         _discardPile.Clear();
         _hand.Clear();

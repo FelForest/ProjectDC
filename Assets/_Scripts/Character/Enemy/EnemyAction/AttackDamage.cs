@@ -9,7 +9,7 @@ namespace Effects
             if (instigator is Enemy enemy && target is IDamageable receiver &&
                 enemy.Stat.TryGetStat<AttackStat>(out var attack))
             {
-                receiver.TakeDamage(attack.AttackDamage);
+                receiver.TryTakeDamage(attack.AttackDamage);
             }
         }
     }

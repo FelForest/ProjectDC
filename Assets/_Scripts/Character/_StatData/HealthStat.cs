@@ -36,11 +36,11 @@ public sealed class HealthStat : StatBase
         CurrentHealth = MaxHealth;
     }
 
-    public void TakeDamage(int damage)
+    public bool TakeDamage(int damage)
     {
         if (IsDead || damage <= 0)
         {
-            return;
+            return false;
         }
 
         CurrentHealth = Mathf.Max(0, CurrentHealth - damage);
@@ -50,16 +50,18 @@ public sealed class HealthStat : StatBase
         {
             OnDeath?.Invoke();
         }
+        return true;
     }
 
-    public void Heal(int amount)
+    public bool Heal(int amount)
     {
         if (IsDead || amount <= 0 || CurrentHealth == MaxHealth)
         {
-            return;
+            return false;
         }
 
         CurrentHealth += Mathf.Min(amount, MaxHealth - CurrentHealth);
         OnHealthChanged?.Invoke(CurrentHealth, MaxHealth);
+        return true;
     }
 }

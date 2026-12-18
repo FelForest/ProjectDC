@@ -7,19 +7,26 @@ public sealed class StatComponent : MonoBehaviour
 {
     private readonly Dictionary<Type, StatBase> stats = new();
 
-    [field: SerializeField] public CharacterStatData CharacterData { get; private set; }
-    public string Name => CharacterData.Name;
-    public Sprite Image => CharacterData.Image;
-    
     public int CalculateDamage(int damage)
     {
         return damage;
     }
 
-    public void Setup()
+    public void Setup(HealthStatData healthData, IReadOnlyList<StatDataBase> definitions)
     {
+        if (healthData == null)
+        {
+            throw new ArgumentNullException(nameof(healthData));
+        }
+
+        if (definitions == null)
+        {
+            throw new ArgumentNullException(nameof(definitions));
+        }
+
         stats.Clear();
-        foreach (var definition in CharacterData.Stats)
+        stats.Add(typeof(HealthStat), healthData.CreateStat());
+        foreach (var definition in definitions)
         {
             if (definition == null)
             {

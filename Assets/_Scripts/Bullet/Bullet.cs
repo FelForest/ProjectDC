@@ -14,7 +14,8 @@ public class Bullet : Item
     public BulletTier BulletTier { get; private set; }
     public BulletGrade BulletGrade { get; private set; }
 
-    public Module.ModuleBase[] Modules { get; private set; }
+    private readonly ModuleBase[] _modules;
+    public IReadOnlyList<ModuleBase> Modules { get; }
     
     public List<Effect> Effects { get; private set; }
     
@@ -37,7 +38,8 @@ public class Bullet : Item
         Stat = ScriptableObject.CreateInstance<BulletStat>();
         
 
-        Modules = new Module.ModuleBase[bulletData.ModuleSlotCount];
+        _modules = new ModuleBase[bulletData.ModuleSlotCount];
+        Modules = Array.AsReadOnly(_modules);
 
         for (int i = 0; i < bulletData.Modules.Length; i++)
         {
@@ -60,7 +62,7 @@ public class Bullet : Item
         Effects.Clear();
         ResetStat();
 
-        foreach (var module in Modules)
+        foreach (var module in _modules)
         {
             module?.Apply(this);
         }
@@ -68,7 +70,7 @@ public class Bullet : Item
 
     public void SetModule(int slot, Module.ModuleBase module)
     {
-        Modules[slot] = module;
+        _modules[slot] = module;
         
         Rebuild();
         

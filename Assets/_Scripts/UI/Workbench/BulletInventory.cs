@@ -1,30 +1,37 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.EventSystems;
 
 public class BulletInventory : MonoBehaviour
 {
     [SerializeField] private BulletInventorySlot slotPrefab;
     [SerializeField] private Transform content;
-    //[SerializeField] private InventoryInfo inventoryInfo;
-    [SerializeField] private ModuleBullet moduleBullet;
+    [SerializeField] private PlayerManager playerManager;
     
     private readonly List<BulletInventorySlot> _slots = new List<BulletInventorySlot>();
     
-    [SerializeField] InventoryView inventoryView;
+    private BattlePile pile;
     
     public void Init()
     {
-        BulletManager.Instance.OnPlayerBulletChanged += UpdateInventory;
+        if (pile != null)
+        {
+            pile.OnPlayerBulletChanged -= UpdateInventory;
+        }
+
+        pile = playerManager.Player.Pile;
+        pile.OnPlayerBulletChanged += UpdateInventory;
         UpdateInventory();
     }
     
-    void UpdateInventory()
+    private void OnDestroy()
     {
-        ViewUpdate();
+        if (pile != null)
+        {
+            pile.OnPlayerBulletChanged -= UpdateInventory;
+        }
     }
     
-    void ViewUpdate()
+    private void UpdateInventory()
     {
         foreach (var slot in _slots)
         {
@@ -33,7 +40,7 @@ public class BulletInventory : MonoBehaviour
         
         _slots.Clear();
         
-        foreach (var bullet in BulletManager.Instance.PlayerBullets)
+        foreach (var bullet in pile.PlayerPile)
         {
             BulletInventorySlot slot = Instantiate(slotPrefab, content);
             

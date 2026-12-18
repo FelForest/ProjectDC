@@ -9,19 +9,17 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3c49f3a624c1e1c439ec4e4063ae9f63, type: 3}
+  m_Script: {fileID: 11500000, guid: c5b4af81d69548eb9b04a0809285426b, type: 3}
   m_Name: Melee
   m_EditorClassIdentifier: 
   <Name>k__BackingField: "\uADFC\uC811 \uC801"
   <Image>k__BackingField: {fileID: 0}
-  <Prefab>k__BackingField: {fileID: 6343621429563720754, guid: 4e8620dc079b85448a4580fe691ef1ae, type: 3}
-  <Role>k__BackingField: 1
+  <Health>k__BackingField:
+    maxHealth: 10
   stats:
   - rid: 1001
   - rid: 1002
-  - rid: 1003
-  <CurrencyMin>k__BackingField: 0
-  <CurrencyMax>k__BackingField: 0
+  - rid: 1004
   references:
     version: 2
     RefIds:
@@ -35,7 +33,8 @@ MonoBehaviour:
       data:
         moveDistance: 3
         moveSpeed: 5
-    - rid: 1003
-      type: {class: HealthStatData, ns: , asm: Assembly-CSharp}
+    - rid: 1004
+      type: {class: CurrencyDropStatData, ns: , asm: Assembly-CSharp}
       data:
-        maxHealth: 10
+        currencyMin: 0
+        currencyMax: 0

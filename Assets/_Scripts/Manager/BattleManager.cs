@@ -5,7 +5,7 @@ using Cysharp.Threading.Tasks;
 public sealed class BattleManager : IDisposable
 {
     private readonly CancellationTokenSource lifetime = new();
-    private readonly HealthStat health;
+    private readonly PlayerManager playerManager;
     private readonly Player player;
     private readonly CartridgeBelt belt;
     private bool running;
@@ -19,11 +19,15 @@ public sealed class BattleManager : IDisposable
     public event Action OnVictory;
     public event Action OnDefeat;
 
-    public BattleManager(Player player, CartridgeBelt belt)
+    public BattleManager(PlayerManager playerManager, CartridgeBelt belt)
     {
-        this.player = player;
+        if (playerManager == null || playerManager.Player == null)
+        {
+            throw new InvalidOperationException("전투에 필요한 PlayerManager 또는 Player가 연결되지 않았습니다.");
+        }
+        this.playerManager = playerManager;
+        player = playerManager.Player;
         this.belt = belt;
-        health = player.Health;
         Enemies = new EnemyManager(player);
         Turns = new TurnManager(player, Enemies, belt);
     }
@@ -39,11 +43,11 @@ public sealed class BattleManager : IDisposable
             throw new InvalidOperationException("전투방에 적이 없습니다.");
         }
         started = true;
-        health.OnDeath += Defeat;
+        playerManager.OnPlayerDead += Defeat;
         Enemies.OnAllEnemiesDefeated += Victory;
-        if (health.IsDead)
+        if (player.IsDead)
         {
-            Defeat();
+            Finish(false);
         }
         else
         {
@@ -80,7 +84,7 @@ public sealed class BattleManager : IDisposable
     {
         Finish(true);
     }
-    private void Defeat()
+    private void Defeat(Player deadPlayer)
     {
         Finish(false);
     }
@@ -106,10 +110,7 @@ public sealed class BattleManager : IDisposable
     private void Stop()
     {
         IsBattleOver = true;
-        if (health != null)
-        {
-            health.OnDeath -= Defeat;
-        }
+        playerManager.OnPlayerDead -= Defeat;
         Enemies.OnAllEnemiesDefeated -= Victory;
         lifetime.Cancel();
     }

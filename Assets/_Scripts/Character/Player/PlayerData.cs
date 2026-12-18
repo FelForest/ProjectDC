@@ -1,18 +1,9 @@
-using System.Collections.Generic;
-using SerializeReferenceEditor;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "PlayerData", menuName = "Scriptable Objects/PlayerData")]
-public class PlayerData : CharacterStatData
+public sealed class PlayerData : ScriptableObject
 {
-    [Header("초기 총알 정보")]
-    [field: SerializeField] public List<BulletData> Bullets { get; private set; }
-
-    [SerializeReference, SR] private List<StatDataBase> stats = new()
-    {
-        new DrawStatData(),
-        new HealthStatData(20)
-    };
-
-    public override IReadOnlyList<StatDataBase> Stats => stats;
+    [field: SerializeField] public CharacterData CharacterData { get; private set; }
+    [field: SerializeField] public BulletSet BulletSet { get; private set; }
+    [field: SerializeField] public Player Prefab { get; private set; }
 }

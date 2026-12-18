@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: WaveData
   m_EditorClassIdentifier: 
   <Enemies>k__BackingField:
-  - enemy: {fileID: 11400000, guid: c35c771b82413b549ad321c76022d368, type: 2}
-    count: 0
+  - enemy: {fileID: 11400000, guid: 43170086a23d443ca21b976217d356d1, type: 2}
+    count: 1

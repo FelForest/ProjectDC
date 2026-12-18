@@ -8,7 +8,7 @@ public class BulletInfoView : InfoView<Bullet>
     {
         base.Show(bullet);
 
-        for (int i = 0; i < bullet.Modules.Length; i++)
+        for (int i = 0; i < bullet.Modules.Count; i++)
         {
             moduleSlots[i].Setup(bullet.Modules[i]);
             moduleSlots[i].gameObject.SetActive(true);

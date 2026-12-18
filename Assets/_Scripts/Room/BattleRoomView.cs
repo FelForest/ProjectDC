@@ -5,7 +5,7 @@ using UnityEngine;
 // 씬에 남는 것은 UI와 배치 정보뿐이다. 전투 상태는 입장할 때마다 새로 만든다.
 public sealed class BattleRoomView : MonoBehaviour
 {
-    [SerializeField] private Player player;
+    [SerializeField] private PlayerManager playerManager;
     [SerializeField] private CartridgeBelt cartridgeBelt;
     [SerializeField] private TextMeshProUGUI turnText;
     [SerializeField] private Enemy[] enemyTemplates;
@@ -22,7 +22,7 @@ public sealed class BattleRoomView : MonoBehaviour
             throw new InvalidOperationException("이미 전투 중입니다.");
         }
         room = battleRoom;
-        var battle = new BattleManager(player, cartridgeBelt);
+        var battle = new BattleManager(playerManager, cartridgeBelt);
         CurrentBattle = battle;
         battle.Turns.OnTurnChanged += ShowTurn;
         battle.OnVictory += Victory;

@@ -14,11 +14,11 @@ public class ModuleBullet : SlotBase<Bullet>
     
     private Bullet _bullet;
     
-    public void Setup(Bullet bullet)
+    public override void  Setup(Bullet bullet)
     {
         if (_bullet != null)
         {
-            for (int i = 0; i < _bullet.Modules.Length; i++)
+            for (int i = 0; i < _bullet.Modules.Count; i++)
             {
                 modules[i].OnModuleChanged -= _bullet.SetModule;
                 modules[i].gameObject.SetActive(false);
@@ -30,7 +30,7 @@ public class ModuleBullet : SlotBase<Bullet>
         HeadImage.color = bullet.HeadColor;
         BodyImage.color = bullet.BodyColor;
         
-        for (int i = 0; i < bullet.Modules.Length; i++)
+        for (int i = 0; i < bullet.Modules.Count; i++)
         {
             modules[i].Setup(i);
             modules[i].OnModuleChanged += bullet.SetModule;
@@ -46,7 +46,7 @@ public class ModuleBullet : SlotBase<Bullet>
         {
             return;
         }
-        for (int i = 0; i < _bullet.Modules.Length; i++)
+        for (int i = 0; i < _bullet.Modules.Count; i++)
         {
             modules[i].OnModuleChanged -= _bullet.SetModule;
         }

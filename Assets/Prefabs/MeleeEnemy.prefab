@@ -268,7 +268,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 91bbe7c574af79b45a4c702b4a36c93f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  <CharacterData>k__BackingField: {fileID: 11400000, guid: c35c771b82413b549ad321c76022d368, type: 2}
 --- !u!114 &6343621429563720754
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -282,6 +281,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   healthUI: {fileID: 1428841441792980178}
+  characterData: {fileID: 11400000, guid: c35c771b82413b549ad321c76022d368, type: 2}
+  <Role>k__BackingField: 1
   actionCount: 1
   buffUIController: {fileID: 0}
 --- !u!114 &6351760491561349588

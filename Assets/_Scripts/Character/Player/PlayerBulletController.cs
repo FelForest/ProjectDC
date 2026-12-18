@@ -1,24 +1,24 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+[RequireComponent(typeof(Player))]
 public class PlayerBulletController : MonoBehaviour
 {
-    [SerializeField] private StatComponent stat;
-    [SerializeField] private BattlePile pile;
+    private Player player;
 
     
     public bool TryDraw(out List<Bullet> bullets)
     {
-        return pile.TryDraw(stat.GetStat<DrawStat>().DrawCount, out bullets);
+        return player.Pile.TryDraw(player.Stat.GetStat<DrawStat>().DrawCount, out bullets);
     }
 
     public void Discard(Bullet bullet)
     {
-        pile.Discard(bullet);
+        player.Pile.Discard(bullet);
     }
 
     void Awake()
     {
-        stat = GetComponent<StatComponent>();
+        player = GetComponent<Player>();
     }
 }

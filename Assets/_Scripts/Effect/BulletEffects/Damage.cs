@@ -11,7 +11,7 @@ namespace Effects
         {
             if (target is IDamageable damageable)
             {
-                damageable.TakeDamage(damage);
+                damageable.TryTakeDamage(damage);
             }
         }
 
@@ -29,7 +29,7 @@ namespace Effects
         {
             if (target is IDamageable damageable)
             {
-                damageable.TakeDamage(stack);
+                damageable.TryTakeDamage(stack);
             }
         }
     }

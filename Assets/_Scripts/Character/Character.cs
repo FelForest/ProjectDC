@@ -4,40 +4,59 @@ using UnityEngine;
 
 public abstract class Character : MonoBehaviour, IDamageable, IEffectReceiver
 {
-    public HealthStat Health => Stat.GetStat<HealthStat>();
-    public StatComponent Stat { get; protected set; }
+    public StatComponent Stat { get; private set; }
+    public abstract CharacterData Data { get; }
+    public bool IsDead => Stat.GetStat<HealthStat>().IsDead;
     
     [SerializeField] private HPUI healthUI;
     
     void Awake()
     {
-        Stat = GetStatComponent();
-        Stat.Setup();
+        var data = Data;
+        if (data == null)
+        {
+            throw new System.InvalidOperationException($"{name}에 CharacterData가 연결되지 않았습니다.");
+        }
+
+        Stat = GetComponent<StatComponent>();
+        Stat.Setup(data.Health, data.Stats);
         
         Initialize();
     }
 
-    protected virtual StatComponent GetStatComponent()
+    public bool TryTakeDamage(int damage)
     {
-        return GetComponent<StatComponent>();
-    }
-    
-    public virtual void TakeDamage(int damage)
-    {
+        if (Stat == null || !Stat.TryGetStat<HealthStat>(out var health))
+        {
+            return false;
+        }
+
         int calculatedDamage = Stat.CalculateDamage(damage);
         
         if (calculatedDamage < 0)
         {
             // 기존 음수 피해의 회복 동작을 유지한다.
-            Health.Heal(calculatedDamage == int.MinValue ? int.MaxValue : -calculatedDamage);
-            return;
+            return health.Heal(calculatedDamage == int.MinValue ? int.MaxValue : -calculatedDamage);
         }
-        Health.TakeDamage(calculatedDamage);
+        return health.TakeDamage(calculatedDamage);
     }
+
+    protected abstract void OnDead();
 
     protected virtual void Initialize()
     {
-        healthUI?.Initialized(Health);
+        var health = Stat.GetStat<HealthStat>();
+        health.OnDeath -= OnDead;
+        health.OnDeath += OnDead;
+        healthUI?.Initialized(health);
+    }
+
+    protected virtual void OnDestroy()
+    {
+        if (Stat != null && Stat.TryGetStat<HealthStat>(out var health))
+        {
+            health.OnDeath -= OnDead;
+        }
     }
 
     

@@ -1,25 +1,27 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
-using UnityEngine.UIElements;
 
 public class Player : Character, ITurnActor
 {
+    [SerializeField] private PlayerData playerData;
+    public override CharacterData Data => playerData != null ? playerData.CharacterData : throw new System.InvalidOperationException("Player에 PlayerData가 연결되지 않았습니다.");
     [SerializeField] private GameObject bulletPosition;
     [SerializeField] private Cylinder cylinder;
     private CancellationToken battleToken;
+    public BattlePile Pile { get; } = new();
+
+    public event System.Action<Player> OnDeath;
+
+    protected override void OnDead()
+    {
+        OnDeath?.Invoke(this);
+    }
 
     public void BeginBattle(CancellationToken token)
     {
         battleToken = token;
-        if (pile == null || pile.PlayerPile.Count == 0)
-        {
-            Setup();
-        }
-        else
-        {
-            pile.ResetBattle();
-        }
+        Pile.ResetBattle();
     }
 
     public void EndBattle()
@@ -42,27 +44,16 @@ public class Player : Character, ITurnActor
         await cylinder.Fire(token);
     }
     
-    // 고민이 쪼가 되긴하는데 일단 여기에 넣어 놓을게
-    [SerializeField] public BattlePile pile;
-    
-    public BattlePile Pile => pile;
-    
-    
-    // 시스템에서도 설정 해야하면 이것도 적는게 맞겠지
-    public void Setup()
+    protected override void Initialize()
     {
-        if (!pile)
+        base.Initialize();
+
+        if (playerData.BulletSet == null)
         {
-            GameObject pillObject = new GameObject("Pile");
-            pillObject.transform.SetParent(transform, false);
-            
-            pile = pillObject.AddComponent<BattlePile>();
+            throw new System.InvalidOperationException("PlayerData에 초기 BulletSet이 연결되지 않았습니다.");
         }
 
-        if (Stat.CharacterData is PlayerData playerData)
-        {
-            pile.Setup(playerData.Bullets);
-        }
+        Pile.Setup(playerData.BulletSet.Bullets);
     }
 
     void OnEnable()

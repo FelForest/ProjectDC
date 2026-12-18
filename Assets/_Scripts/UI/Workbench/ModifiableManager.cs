@@ -34,7 +34,7 @@ public class ModifiableManager : MonoBehaviour
 
         if (bullet != null)
         {
-            for (int i = 0; i < bullet.Modules.Length; i++)
+            for (int i = 0; i < bullet.Modules.Count; i++)
             {
                 modules[i].Setup(bullet.Modules[i]);
                 modules[i].gameObject.SetActive(true);
