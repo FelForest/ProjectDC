@@ -17,23 +17,23 @@ MonoBehaviour:
   <Health>k__BackingField:
     maxHealth: 10
   stats:
-  - rid: 1001
-  - rid: 1002
-  - rid: 1004
+  - rid: 2120315131209449555
+  - rid: 2120315131209449556
+  - rid: 2120315131209449557
   references:
     version: 2
     RefIds:
-    - rid: 1001
+    - rid: 2120315131209449555
       type: {class: AttackStatData, ns: , asm: Assembly-CSharp}
       data:
         attackDamage: 5
         attackRange: 3
-    - rid: 1002
+    - rid: 2120315131209449556
       type: {class: MovementStatData, ns: , asm: Assembly-CSharp}
       data:
         moveDistance: 3
         moveSpeed: 5
-    - rid: 1004
+    - rid: 2120315131209449557
       type: {class: CurrencyDropStatData, ns: , asm: Assembly-CSharp}
       data:
         currencyMin: 0
