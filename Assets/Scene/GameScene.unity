@@ -2392,6 +2392,122 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _icon: {fileID: 164755756}
   dragCanvas: {fileID: 976413436}
+--- !u!1 &442720951
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 442720956}
+  - component: {fileID: 442720955}
+  - component: {fileID: 442720954}
+  - component: {fileID: 442720953}
+  - component: {fileID: 442720952}
+  m_Layer: 0
+  m_Name: rangeEnemy
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &442720952
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 442720951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30cfbac72cb468548adcdde2c4bcd0a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Enemy
+  healthUI: {fileID: 0}
+  characterData: {fileID: 0}
+  <Role>k__BackingField: 0
+  actionCount: 1
+  buffUIController: {fileID: 0}
+--- !u!114 &442720953
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 442720951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91bbe7c574af79b45a4c702b4a36c93f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StatComponent
+--- !u!114 &442720954
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 442720951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 530d3fb6f1f8485fb9c9ec26e79f314b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAnimationController
+  animator: {fileID: 0}
+  attackTrigger: IsAttack
+  attackState: Attack
+  moveParameter: IsWalk
+  deathState: Death
+--- !u!114 &442720955
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 442720951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e52454f0a5e2f864398f035a62c73e4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyController
+  selector:
+    rid: 2120315131209449558
+  references:
+    version: 2
+    RefIds:
+    - rid: 2120315131209449558
+      type: {class: MeleeSelector, ns: , asm: Assembly-CSharp}
+      data:
+        attackAction:
+          rid: 2120315131209449559
+        moveToTargetAction:
+          rid: 2120315131209449560
+    - rid: 2120315131209449559
+      type: {class: MeleeAttackAction, ns: , asm: Assembly-CSharp}
+      data:
+        effects:
+        - rid: 2120315131209449561
+    - rid: 2120315131209449560
+      type: {class: MoveToTargetAction, ns: , asm: Assembly-CSharp}
+      data: 
+    - rid: 2120315131209449561
+      type: {class: AttackDamage, ns: Effects, asm: Assembly-CSharp}
+      data: 
+--- !u!4 &442720956
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 442720951}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &454485972 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6343621429563720754, guid: 4e8620dc079b85448a4580fe691ef1ae, type: 3}
@@ -11827,9 +11943,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5d87b45e6f5f4156aa1f3845cb32cbb5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  playerManager: {fileID: 1991700682}
   cartridgeBelt: {fileID: 1156231420}
   turnText: {fileID: 1799250106}
-  playerManager: {fileID: 1991700682}
   enemyTemplates:
   - {fileID: 454485972}
   spawner: {fileID: 1610699832}
@@ -12028,19 +12144,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1991700682
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1991700680}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 49f09f06a3144a7bba5325c3918e9496, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  <Player>k__BackingField: {fileID: 688981275}
 --- !u!4 &1991700681
 Transform:
   m_ObjectHideFlags: 0
@@ -12060,6 +12163,19 @@ Transform:
   - {fileID: 1290230994}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1991700682
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1991700680}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49f09f06a3144a7bba5325c3918e9496, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  <Player>k__BackingField: {fileID: 688981275}
 --- !u!1 &2037526245
 GameObject:
   m_ObjectHideFlags: 0
@@ -12327,10 +12443,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 6343621429563720754, guid: 4e8620dc079b85448a4580fe691ef1ae, type: 3}
-      propertyPath: characterData
-      value: 
-      objectReference: {fileID: 11400000, guid: c35c771b82413b549ad321c76022d368, type: 2}
     - target: {fileID: 151463792679074012, guid: 4e8620dc079b85448a4580fe691ef1ae, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
@@ -12520,12 +12632,12 @@ PrefabInstance:
       value: 0.00000014901161
       objectReference: {fileID: 0}
     - target: {fileID: 3778285972403531764, guid: 4e8620dc079b85448a4580fe691ef1ae, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3778285972403531764, guid: 4e8620dc079b85448a4580fe691ef1ae, type: 3}
       propertyPath: m_Name
       value: MeleeEnemy
+      objectReference: {fileID: 0}
+    - target: {fileID: 3778285972403531764, guid: 4e8620dc079b85448a4580fe691ef1ae, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3780079490377438872, guid: 4e8620dc079b85448a4580fe691ef1ae, type: 3}
       propertyPath: m_AnchorMax.x
@@ -12635,6 +12747,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6343621429563720754, guid: 4e8620dc079b85448a4580fe691ef1ae, type: 3}
+      propertyPath: characterData
+      value: 
+      objectReference: {fileID: 11400000, guid: c35c771b82413b549ad321c76022d368, type: 2}
     - target: {fileID: 6343621429563720754, guid: 4e8620dc079b85448a4580fe691ef1ae, type: 3}
       propertyPath: buffUIController
       value: 
@@ -12760,3 +12876,4 @@ SceneRoots:
   - {fileID: 1095733501}
   - {fileID: 1899088405}
   - {fileID: 1610699831}
+  - {fileID: 442720956}
