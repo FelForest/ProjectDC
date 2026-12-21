@@ -16,30 +16,47 @@ public class DifficultyBudget
 {
     public Difficulty Difficulty;
     public List<int> FloorBudgets = new();
+    [Min(0)] public int BossBudget;
 }
 
-
 [CreateAssetMenu(fileName = "MapData", menuName = "Data/MapData")]
-
-// 난이도, 층별로 예산 저장해 놓기 위한거
 public class MapData : ScriptableObject
 {
-    //enum 키로 가지고 값을 리스트로 가지는거 만들면 될듯
+    [Header("난이도별 예산")]
     [SerializeField]
     private List<DifficultyBudget> difficultyBudgets = new();
 
-    public bool GetBudgets(Difficulty difficulty, out List<int> budgets)
+    [field: Header("방 등장 시작 층")]
+    [field: SerializeField, Min(2)]
+    public int EliteStartFloor { get; private set; } = 5;
+
+    [field: SerializeField, Min(2)]
+    public int RestStartFloor { get; private set; } = 5;
+
+    [field: Header("방 등장 가중치")]
+    [field: SerializeField, Min(1)]
+    public int BattleWeight { get; private set; } = 60;
+
+    [field: SerializeField, Min(0)]
+    public int EliteWeight { get; private set; } = 20;
+
+    [field: SerializeField, Min(0)]
+    public int RestWeight { get; private set; } = 20;
+
+    [field: Header("엘리트 예산 배율")]
+    [field: SerializeField, Min(1f)]
+    public float EliteBudgetMultiplier { get; private set; } = 1.5f;
+
+    public DifficultyBudget GetDifficultyBudget(Difficulty difficulty)
     {
         foreach (var budget in difficultyBudgets)
         {
             if (budget.Difficulty == difficulty)
             {
-                budgets = budget.FloorBudgets;
-                return true;
+                return budget;
             }
         }
-        
-        budgets = new List<int>();
-        return false;
+
+        throw new InvalidOperationException($"{difficulty} 난이도의 예산 데이터가 없습니다.");
     }
 }

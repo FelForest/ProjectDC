@@ -856,6 +856,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ead6fed28a1859f4a952bfeb2b54532d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  mapData: {fileID: 11400000, guid: 519cc4c473d2b0b4997727dd85aeaaac, type: 2}
   stageCount: 10
   roomCountPerFloor: 7
   pathCount: 6

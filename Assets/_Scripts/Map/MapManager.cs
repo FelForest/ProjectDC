@@ -5,6 +5,7 @@ using UnityEngine;
 public class MapManager : Singleton<MapManager>
 {
     [Header("맵 생성 설정 (시작방과 보스방 제외)")]
+    [SerializeField] private MapData mapData;
     [SerializeField, Min(1)] private int stageCount = 10;
     [SerializeField, Range(1, 10)] private int roomCountPerFloor = 7;
     [SerializeField, Min(1)] private int pathCount = 6;
@@ -19,8 +20,13 @@ public class MapManager : Singleton<MapManager>
 
     public void GenerateMap(int seed, Difficulty difficulty)
     {
-        // 유효한 결과만 현재 맵으로 교체한다.
-        CurrentMap = CreateMap(seed, difficulty, stageCount, roomCountPerFloor, pathCount);
+        if (mapData == null)
+        {
+            throw new InvalidOperationException("MapManager에 MapData가 연결되지 않았습니다.");
+        }
+
+        var layout = CreateMap(seed, difficulty, stageCount, roomCountPerFloor, pathCount);
+        CurrentMap = new RoomAssigner(mapData).Assign(layout);
         OnMapGenerated?.Invoke(CurrentMap);
     }
 

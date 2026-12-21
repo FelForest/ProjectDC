@@ -15,5 +15,13 @@ MonoBehaviour:
   difficultyBudgets:
   - Difficulty: 0
     FloorBudgets: 64000000780000008c000000a0000000b4000000c8000000dc000000f00000000401000018010000
-  - Difficulty: 0
+    BossBudget: 0
+  - Difficulty: 1
     FloorBudgets: 64000000780000008c000000a0000000b4000000c8000000dc000000f00000000401000018010000
+    BossBudget: 0
+  <EliteStartFloor>k__BackingField: 5
+  <RestStartFloor>k__BackingField: 5
+  <BattleWeight>k__BackingField: 60
+  <EliteWeight>k__BackingField: 20
+  <RestWeight>k__BackingField: 20
+  <EliteBudgetMultiplier>k__BackingField: 1.5

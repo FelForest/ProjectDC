@@ -3,12 +3,20 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [DisallowMultipleComponent]
-public sealed class PoolManager : MonoBehaviour
+public sealed class PoolManager : Singleton<PoolManager>
 {
     [field: SerializeField] public Transform PoolRoot { get; private set; }
 
     private readonly Dictionary<Component, Queue<Component>> pools = new();
     private readonly Dictionary<Component, Action> unsubscribe = new();
+
+    private void Start()
+    {
+        if (Instance != this)
+        {
+            Destroy(this);
+        }
+    }
 
     public bool TryGet<T>(T prefab, out T obj) where T : Component, IPoolable<T>
     {

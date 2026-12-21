@@ -1,17 +1,10 @@
 using UnityEngine;
 
-[RequireComponent(typeof(PoolManager))]
 public sealed class EnemyCreator : MonoBehaviour
 {
-    private PoolManager poolManager;
-
-    private void Awake()
-    {
-        poolManager = GetComponent<PoolManager>();
-    }
-
     public Enemy Create(EnemySpawnInfo info, Vector3 position)
     {
+        var poolManager = PoolManager.Instance;
         var prefab = info.Data.Prefab;
         if (!poolManager.TryGet(prefab, out var enemy))
         {

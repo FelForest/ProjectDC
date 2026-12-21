@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-[RequireComponent(typeof(PoolManager))]
 public class BulletObjectCreator : Singleton<BulletObjectCreator>
 {
     [SerializeField] private CartridgeBulletObject cartridgeBulletObject;
@@ -11,12 +10,10 @@ public class BulletObjectCreator : Singleton<BulletObjectCreator>
     [SerializeField] private ModuleBullet moduleBulletObjectPrefab;
 
     private readonly Dictionary<Type, BulletObject> _prefabMap = new();
-    private PoolManager poolManager;
 
     public override void Setup()
     {
         base.Setup();
-        poolManager = GetComponent<PoolManager>();
         _prefabMap.Clear();
         
         // 사전 추가
@@ -32,6 +29,8 @@ public class BulletObjectCreator : Singleton<BulletObjectCreator>
             Debug.LogError($"[BulletObjectCreator] No prefab registered for type {typeof(T)}");
             return null;
         }
+
+        var poolManager = PoolManager.Instance;
         if (!poolManager.TryGet(prefab, out var obj))
         {
             // 비활성 루트에서 생성해 첫 대여도 Setup 이후에 OnEnable을 호출한다.

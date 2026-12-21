@@ -17,7 +17,7 @@ MonoBehaviour:
   - <TurnDelay>k__BackingField: 0
     <Enemies>k__BackingField:
     - enemy: {fileID: 11400000, guid: 43170086a23d443ca21b976217d356d1, type: 2}
-      count: 3
+      count: 2
   - <TurnDelay>k__BackingField: 3
     <Enemies>k__BackingField:
     - enemy: {fileID: 11400000, guid: 43170086a23d443ca21b976217d356d1, type: 2}
