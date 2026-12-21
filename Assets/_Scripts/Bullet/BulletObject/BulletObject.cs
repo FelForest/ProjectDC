@@ -5,7 +5,7 @@ public class BulletObject : MonoBehaviour, IPoolable<BulletObject>
 {
     public Bullet Bullet { get; protected set; }
     public event Action<BulletObject> OnRelease;
-    private bool isReleased = true;
+    private bool isReleased;
     
     public virtual void Setup(Bullet bullet)
     {

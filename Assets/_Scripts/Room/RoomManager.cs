@@ -1,6 +1,15 @@
 using System;
 using UnityEngine;
 
+// 현재 방의 입장, 진행 상태, 완료 및 퇴장을 관리한다.
+// 각 방의 고유 로직과 완료 조건은 RoomBase의 파생 클래스에서 처리한다.
+//
+// TODO: 방 종류가 추가되면 RoomBase의 공통 생명주기 이벤트를 통해
+// 방별 처리와 완료 후 처리, 다음 방 선택 등을 연결한다.
+//
+// TODO: RoomManager는 하나만 운용할 예정이지만,
+// 현재는 전역 접근이 필요하지 않아 Singleton 적용을 보류한다.
+// 추후 다른 시스템과의 의존 관계를 확인한 뒤 결정한다.
 public class RoomManager : MonoBehaviour
 {
     [SerializeField] private BattleRoomView battleView;

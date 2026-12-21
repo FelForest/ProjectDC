@@ -17,7 +17,7 @@ public class Cylinder : MonoBehaviour
     private bool _canFire = true;
     
     [field : SerializeField] private PlayerBulletController PlayerBulletController {get; set;}
-    [field : SerializeField] private Player Player {get; set;}
+    [field : SerializeField] private PlayerObject Player {get; set;}
     
     [SerializeField] private float rotateTime = 0.5f;
     [SerializeField] private float waitTime = 0.5f;

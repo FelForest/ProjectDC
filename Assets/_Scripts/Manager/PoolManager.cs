@@ -19,6 +19,7 @@ public sealed class PoolManager : MonoBehaviour
                 if (item != null)
                 {
                     obj = (T)item;
+                    obj.OnSpawn();
                     return true;
                 }
 

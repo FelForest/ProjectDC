@@ -6,7 +6,7 @@ public sealed class BattleManager : IDisposable
 {
     private readonly CancellationTokenSource lifetime = new();
     private readonly PlayerManager playerManager;
-    private readonly Player player;
+    private readonly PlayerObject player;
     private readonly CartridgeBelt belt;
     private bool running;
     private bool started;
@@ -19,16 +19,16 @@ public sealed class BattleManager : IDisposable
     public event Action OnVictory;
     public event Action OnDefeat;
 
-    public BattleManager(PlayerManager playerManager, CartridgeBelt belt)
+    public BattleManager(PlayerManager playerManager, CartridgeBelt belt, EnemyCreator enemyCreator)
     {
-        if (playerManager == null || playerManager.Player == null)
+        if (playerManager == null || playerManager.PlayerObject == null)
         {
             throw new InvalidOperationException("전투에 필요한 PlayerManager 또는 Player가 연결되지 않았습니다.");
         }
         this.playerManager = playerManager;
-        player = playerManager.Player;
+        player = playerManager.PlayerObject;
         this.belt = belt;
-        Enemies = new EnemyManager(player);
+        Enemies = new EnemyManager(player, enemyCreator);
         Turns = new TurnManager(player, Enemies, belt);
     }
 
@@ -95,7 +95,7 @@ public sealed class BattleManager : IDisposable
         Finish(true);
     }
 
-    private void Defeat(Player deadPlayer)
+    private void Defeat(PlayerObject deadPlayer)
     {
         Finish(false);
     }

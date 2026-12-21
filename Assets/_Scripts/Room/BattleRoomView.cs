@@ -8,6 +8,8 @@ public sealed class BattleRoomView : MonoBehaviour
     [SerializeField] private PlayerManager playerManager;
     [SerializeField] private CartridgeBelt cartridgeBelt;
     [SerializeField] private TextMeshProUGUI turnText;
+    [SerializeField] private EnemyCreator enemyCreator;
+    [SerializeField] private EnemyData enemyData;
     [SerializeField] private Enemy[] enemyTemplates;
     [SerializeField] private EnemySpawner spawner;
     [SerializeField] private RewardSystem rewards;
@@ -22,7 +24,7 @@ public sealed class BattleRoomView : MonoBehaviour
             throw new InvalidOperationException("이미 전투 중입니다.");
         }
         room = battleRoom;
-        var battle = new BattleManager(playerManager, cartridgeBelt);
+        var battle = new BattleManager(playerManager, cartridgeBelt, enemyCreator);
         CurrentBattle = battle;
         battle.Turns.OnTurnChanged += ShowTurn;
         battle.OnVictory += Victory;
@@ -32,13 +34,13 @@ public sealed class BattleRoomView : MonoBehaviour
         {
             spawner.Spawn(battle.Enemies);
         }
-        else if (enemyTemplates != null)
+        else if (enemyTemplates != null && enemyData != null)
         {
             foreach (var template in enemyTemplates)
             {
                 if (template != null)
                 {
-                    battle.Enemies.Spawn(template, template.transform.position);
+                    battle.Enemies.Spawn(enemyData, template.transform.position);
                 }
             }
         }

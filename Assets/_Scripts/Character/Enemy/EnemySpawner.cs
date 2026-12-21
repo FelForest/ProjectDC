@@ -11,7 +11,7 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField] private float checkRadius = 0.5f;
     [SerializeField] private int maxTryCount = 10;
 
-    [SerializeField] private Enemy enemyPrefab;
+    [SerializeField] private EnemyData enemyData;
     
     [SerializeField] private Vector2 areaSize = Vector2.one;
 
@@ -49,7 +49,7 @@ public class EnemySpawner : MonoBehaviour
             if (TryGetSpawnPosition(out Vector3 spawnPosition))
             {
                 spawnPosition.y = spawnArea.bounds.min.y;
-                enemies.Spawn(enemyPrefab, spawnPosition);
+                enemies.Spawn(enemyData, spawnPosition);
             }
             else
             {

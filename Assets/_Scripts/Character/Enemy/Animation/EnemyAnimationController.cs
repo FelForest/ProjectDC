@@ -67,6 +67,12 @@ public class EnemyAnimationController : MonoBehaviour
         }
     }
 
+    public void ResetDeath()
+    {
+        _isDead = false;
+        _deathCompleted = false;
+    }
+
     public void PlayDeath()
     {
         if (_isDead)
@@ -78,6 +84,7 @@ public class EnemyAnimationController : MonoBehaviour
         if (animator == null || !animator.HasState(0, Animator.StringToHash(deathState)))
         {
             Debug.LogWarning("Death state is not configured. Add a non-looping Death state and a CompleteDeath animation event.", this);
+            CompleteDeath();
             return;
         }
         animator.ResetTrigger(attackTrigger);

@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 [Serializable]
-public sealed class HealthStatData : StatDataBase
+public sealed class HealthStatData : StatDataBase, IEnhanceable
 {
     [SerializeField, Min(1)] private int maxHealth = 10;
 
@@ -13,6 +13,13 @@ public sealed class HealthStatData : StatDataBase
     public HealthStatData(int maxHealth)
     {
         this.maxHealth = maxHealth;
+    }
+
+    public int Enhance(int budget)
+    {
+        int increase = Math.Min(budget, int.MaxValue - maxHealth);
+        maxHealth += increase;
+        return budget - increase;
     }
 
     public override StatBase CreateStat()

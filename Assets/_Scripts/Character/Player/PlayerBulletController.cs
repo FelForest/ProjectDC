@@ -3,10 +3,10 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 
-[RequireComponent(typeof(Player))]
+[RequireComponent(typeof(PlayerObject))]
 public class PlayerBulletController : MonoBehaviour
 {
-    private Player player;
+    private PlayerObject player;
     private readonly HashSet<ShootingBulletObject> activeBullets = new();
     private UniTaskCompletionSource completion;
 
@@ -78,6 +78,6 @@ public class PlayerBulletController : MonoBehaviour
 
     void Awake()
     {
-        player = GetComponent<Player>();
+        player = GetComponent<PlayerObject>();
     }
 }

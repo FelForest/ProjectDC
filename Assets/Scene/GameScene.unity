@@ -2035,6 +2035,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   singletons:
+  - {fileID: 1991700682}
   - {fileID: 1350574465}
   - {fileID: 904212078}
   - {fileID: 412831840}
@@ -2403,7 +2404,6 @@ GameObject:
   - component: {fileID: 442720956}
   - component: {fileID: 442720955}
   - component: {fileID: 442720954}
-  - component: {fileID: 442720953}
   - component: {fileID: 442720952}
   m_Layer: 0
   m_Name: rangeEnemy
@@ -2411,7 +2411,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &442720952
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2429,18 +2429,6 @@ MonoBehaviour:
   <Role>k__BackingField: 0
   actionCount: 1
   buffUIController: {fileID: 0}
---- !u!114 &442720953
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 442720951}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 91bbe7c574af79b45a4c702b4a36c93f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::StatComponent
 --- !u!114 &442720954
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3353,7 +3341,6 @@ GameObject:
   - component: {fileID: 688981272}
   - component: {fileID: 688981274}
   - component: {fileID: 688981273}
-  - component: {fileID: 688981281}
   - component: {fileID: 688981275}
   - component: {fileID: 688981278}
   - component: {fileID: 688981280}
@@ -3474,7 +3461,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   healthUI: {fileID: 677566242}
-  playerData: {fileID: 11400000, guid: 6046df9754d24e548c3768b77b6956fa, type: 2}
   bulletPosition: {fileID: 1241276735}
   cylinder: {fileID: 574214055}
 --- !u!70 &688981278
@@ -3524,18 +3510,6 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8331ca31066c0ed488c897a76a7a7463, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
---- !u!114 &688981281
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 688981271}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 91bbe7c574af79b45a4c702b4a36c93f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!1 &696797671
@@ -4228,6 +4202,7 @@ GameObject:
   - component: {fileID: 904212077}
   - component: {fileID: 904212078}
   - component: {fileID: 904212079}
+  - component: {fileID: 904212082}
   m_Layer: 0
   m_Name: BulletCreator
   m_TagString: Untagged
@@ -4264,6 +4239,18 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   <PoolRoot>k__BackingField: {fileID: 904212081}
+--- !u!114 &904212082
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 904212076}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e4dfb22cfe04242985034a397b81df3, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!1 &904212080
 GameObject:
   m_ObjectHideFlags: 0
@@ -8651,7 +8638,7 @@ MonoBehaviour:
     m_Bits: 2147483648
   checkRadius: 0.5
   maxTryCount: 10
-  enemyPrefab: {fileID: 454485972}
+  enemyData: {fileID: 11400000, guid: 43170086a23d443ca21b976217d356d1, type: 2}
   areaSize: {x: 0, y: 0}
 --- !u!1 &1627074096
 GameObject:
@@ -11946,6 +11933,8 @@ MonoBehaviour:
   playerManager: {fileID: 1991700682}
   cartridgeBelt: {fileID: 1156231420}
   turnText: {fileID: 1799250106}
+  enemyCreator: {fileID: 904212082}
+  enemyData: {fileID: 11400000, guid: 43170086a23d443ca21b976217d356d1, type: 2}
   enemyTemplates:
   - {fileID: 454485972}
   spawner: {fileID: 1610699832}
@@ -12175,7 +12164,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 49f09f06a3144a7bba5325c3918e9496, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  <Player>k__BackingField: {fileID: 688981275}
+  <PlayerObject>k__BackingField: {fileID: 688981275}
+  playerData: {fileID: 11400000, guid: 6046df9754d24e548c3768b77b6956fa, type: 2}
 --- !u!1 &2037526245
 GameObject:
   m_ObjectHideFlags: 0

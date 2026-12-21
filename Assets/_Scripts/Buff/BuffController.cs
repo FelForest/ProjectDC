@@ -12,6 +12,20 @@ public class BuffController : MonoBehaviour
     private readonly List<BuffBase> _preBuff = new();
     private readonly List<BuffBase> _postBuff = new();
 
+    public void Clear()
+    {
+        foreach (var buff in _preBuff)
+        {
+            OnBuffRemoved?.Invoke(buff);
+        }
+        foreach (var buff in _postBuff)
+        {
+            OnBuffRemoved?.Invoke(buff);
+        }
+        _preBuff.Clear();
+        _postBuff.Clear();
+    }
+
     public UniTask BeforeAct(IEffectReceiver owner, CancellationToken token)
     {
         return ExecuteBuffs(_preBuff, owner, token);

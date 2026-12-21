@@ -43,7 +43,6 @@ public class BulletObjectCreator : Singleton<BulletObjectCreator>
         obj.transform.SetParent(parent, false);
         obj.transform.SetLocalPositionAndRotation(localPosition, prefab.transform.localRotation);
         obj.transform.localScale = prefab.transform.localScale;
-        obj.OnSpawn();
         obj.Setup(bullet);
         obj.gameObject.SetActive(true);
         return (T)obj;

@@ -2,29 +2,50 @@ using System;
 using UnityEngine;
 
 [DisallowMultipleComponent]
-public sealed class PlayerManager : MonoBehaviour
+public sealed class PlayerManager : Singleton<PlayerManager>
 {
-    [field: SerializeField] public Player Player { get; private set; }
+    [field: SerializeField] public PlayerObject PlayerObject { get; private set; }
 
-    public event Action<Player> OnPlayerDead;
+    [SerializeField] private PlayerData playerData;
+
+    public Player Player { get; private set; }
+
+    public override void Setup()
+    {
+        base.Setup();
+        if (Instance != this || Player != null)
+        {
+            return;
+        }
+
+        CreatePlayer(playerData);
+    }
+
+    public void CreatePlayer(PlayerData data)
+    {
+        Player = new Player(data);
+        PlayerObject.Setup(Player);
+    }
+
+    public event Action<PlayerObject> OnPlayerDead;
 
     private void OnEnable()
     {
-        if (Player != null)
+        if (PlayerObject != null)
         {
-            Player.OnDeath += HandlePlayerDeath;
+            PlayerObject.OnDeath += HandlePlayerDeath;
         }
     }
 
     private void OnDisable()
     {
-        if (Player != null)
+        if (PlayerObject != null)
         {
-            Player.OnDeath -= HandlePlayerDeath;
+            PlayerObject.OnDeath -= HandlePlayerDeath;
         }
     }
 
-    private void HandlePlayerDeath(Player player)
+    private void HandlePlayerDeath(PlayerObject player)
     {
         OnPlayerDead?.Invoke(player);
     }

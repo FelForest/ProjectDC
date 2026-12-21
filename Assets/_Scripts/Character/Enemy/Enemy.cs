@@ -3,14 +3,16 @@ using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 [RequireComponent(typeof(EnemyController), typeof(EnemyAnimationController))]
-public class Enemy : Character
+public class Enemy : Character, IPoolable<Enemy>
 {
-    [SerializeField] private CharacterData characterData;
-    public override CharacterData Data => characterData;
+    public event System.Action<Enemy> OnRelease;
+    private bool isReleased;
+    private Collider2D[] colliders;
+    private bool[] initialColliderStates;
 
     [field: SerializeField] public EnemyType Role { get; private set; }
     public EnemyAnimationController AnimationController { get; private set; }
-    private readonly CancellationTokenSource _deathCts = new();
+    private CancellationTokenSource _deathCts = new();
     [SerializeField, Min(1)] private int actionCount = 1;
     private EnemyController controller;
     public EnemyMovement Movement { get; private set; }
@@ -20,23 +22,55 @@ public class Enemy : Character
 
     public event System.Action<Enemy> OnDeath;
 
-    protected override void Initialize()
+    public void Setup(CharacterData data)
     {
-        base.Initialize();
-        controller = GetComponent<EnemyController>();
-        AnimationController = GetComponent<EnemyAnimationController>();
-        Movement = GetComponent<EnemyMovement>();
-        if (Movement != null)
+        SetupCharacter(data);
+        if (controller == null)
         {
-            Movement.Init(Stat);
+            controller = GetComponent<EnemyController>();
+            AnimationController = GetComponent<EnemyAnimationController>();
+            Movement = GetComponent<EnemyMovement>();
+            BuffController = GetComponent<BuffController>();
+            if (BuffController == null)
+            {
+                BuffController = gameObject.AddComponent<BuffController>();
+            }
+
+            colliders = GetComponentsInChildren<Collider2D>(true);
+            initialColliderStates = System.Array.ConvertAll(colliders, collider => collider.enabled);
         }
 
-        BuffController = GetComponent<BuffController>();
+        Movement?.Init(Stat);
+    }
 
-        if (BuffController == null)
+    public void OnSpawn()
+    {
+        isReleased = false;
+        _deathCts = new CancellationTokenSource();
+        AnimationController.ResetDeath();
+        for (int i = 0; i < colliders.Length; i++)
         {
-            BuffController = gameObject.AddComponent<BuffController>();
+            colliders[i].enabled = initialColliderStates[i];
         }
+    }
+
+    public void OnDespawn()
+    {
+        _deathCts.Cancel();
+        _deathCts.Dispose();
+        _deathCts = null;
+        BuffController.Clear();
+    }
+
+    public void Release()
+    {
+        if (isReleased)
+        {
+            return;
+        }
+
+        isReleased = true;
+        OnRelease?.Invoke(this);
     }
 
     void OnEnable()
@@ -70,24 +104,24 @@ public class Enemy : Character
     protected override void OnDead()
     {
         _deathCts.Cancel();
-        foreach (var c in GetComponentsInChildren<Collider2D>())
+        foreach (var c in colliders)
         {
             c.enabled = false;
         }
-        AnimationController.PlayDeath();
         OnDeath?.Invoke(this);
+        AnimationController.PlayDeath();
     }
 
     void FinishDeath()
     {
-        Destroy(gameObject);
+        Release();
     }
 
     protected override void OnDestroy()
     {
         base.OnDestroy();
-        _deathCts.Cancel();
-        _deathCts.Dispose();
+        _deathCts?.Cancel();
+        _deathCts?.Dispose();
     }
 
     public async UniTask BeforeAct(CancellationToken token)

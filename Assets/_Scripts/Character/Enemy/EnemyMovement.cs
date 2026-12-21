@@ -11,7 +11,7 @@ public sealed class EnemyMovement : MonoBehaviour
     private MovementStat stat;
     public event Action<bool> OnMove;
 
-    public void Init(StatComponent stats)
+    public void Init(StatContainer stats)
     {
         body = GetComponent<Rigidbody2D>();
         stats.TryGetStat(out stat);

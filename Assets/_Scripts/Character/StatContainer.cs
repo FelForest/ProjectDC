@@ -2,10 +2,19 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-[DisallowMultipleComponent]
-public sealed class StatComponent : MonoBehaviour
+public sealed class StatContainer
 {
     private readonly Dictionary<Type, StatBase> stats = new();
+
+    public StatContainer(CharacterData data)
+    {
+        if (data == null)
+        {
+            throw new ArgumentNullException(nameof(data));
+        }
+
+        Setup(data.Health, data.Stats);
+    }
 
     public int CalculateDamage(int damage)
     {
@@ -36,7 +45,7 @@ public sealed class StatComponent : MonoBehaviour
             var stat = definition.CreateStat();
             if (!stats.TryAdd(stat.GetType(), stat))
             {
-                Debug.LogWarning($"중복 스탯은 첫 설정만 사용합니다. {stat.GetType().Name}", this);
+                Debug.LogWarning($"중복 스탯은 첫 설정만 사용합니다. {stat.GetType().Name}");
             }
         }
     }

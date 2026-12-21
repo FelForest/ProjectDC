@@ -1,27 +1,35 @@
 using UnityEngine;
 
-[RequireComponent(typeof(StatComponent))]
-
 public abstract class Character : MonoBehaviour, IDamageable, IEffectReceiver
 {
-    public StatComponent Stat { get; private set; }
-    public abstract CharacterData Data { get; }
+    public StatContainer Stat { get; private set; }
+    public CharacterData Data { get; private set; }
     public bool IsDead => Stat.GetStat<HealthStat>().IsDead;
     
     [SerializeField] private HPUI healthUI;
     
-    void Awake()
+    protected void SetupCharacter(CharacterData data)
     {
-        var data = Data;
         if (data == null)
         {
             throw new System.InvalidOperationException($"{name}에 CharacterData가 연결되지 않았습니다.");
         }
 
-        Stat = GetComponent<StatComponent>();
-        Stat.Setup(data.Health, data.Stats);
-        
-        Initialize();
+        SetupCharacter(data, new StatContainer(data));
+    }
+
+    protected void SetupCharacter(CharacterData data, StatContainer stat)
+    {
+        if (Stat != null && Stat.TryGetStat<HealthStat>(out var previousHealth))
+        {
+            previousHealth.OnDeath -= OnDead;
+        }
+
+        Data = data;
+        Stat = stat;
+        var health = Stat.GetStat<HealthStat>();
+        health.OnDeath += OnDead;
+        healthUI?.Initialized(health);
     }
 
     public bool TryTakeDamage(int damage)
@@ -42,14 +50,6 @@ public abstract class Character : MonoBehaviour, IDamageable, IEffectReceiver
     }
 
     protected abstract void OnDead();
-
-    protected virtual void Initialize()
-    {
-        var health = Stat.GetStat<HealthStat>();
-        health.OnDeath -= OnDead;
-        health.OnDeath += OnDead;
-        healthUI?.Initialized(health);
-    }
 
     protected virtual void OnDestroy()
     {

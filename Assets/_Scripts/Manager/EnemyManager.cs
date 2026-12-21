@@ -7,23 +7,22 @@ using UnityEngine;
 public sealed class EnemyManager : IDisposable
 {
     private readonly List<Enemy> living = new();
-    private readonly List<Enemy> spawned = new();
-    private readonly Player player;
+    private readonly EnemyCreator creator;
+    private readonly PlayerObject player;
     public event Action OnAllEnemiesDefeated;
     public int Count => living.Count;
 
-    public EnemyManager(Player player)
+    public EnemyManager(PlayerObject player, EnemyCreator creator)
     {
         this.player = player;
+        this.creator = creator;
     }
 
-    public void Spawn(Enemy template, Vector3 position)
+    public void Spawn(EnemyData data, Vector3 position)
     {
-        var enemy = UnityEngine.Object.Instantiate(template, position, template.transform.rotation);
-        spawned.Add(enemy);
+        var enemy = creator.Create(data, position);
         living.Add(enemy);
         enemy.OnDeath += ReportDeath;
-        enemy.gameObject.SetActive(true);
     }
 
     private void ReportDeath(Enemy enemy)
@@ -74,17 +73,16 @@ public sealed class EnemyManager : IDisposable
 
     public void Dispose()
     {
-        foreach (var enemy in spawned)
+        // 사망한 적은 애니메이션 완료 시 스스로 반환한다.
+        foreach (var enemy in living)
         {
             if (enemy == null)
             {
                 continue;
             }
             enemy.OnDeath -= ReportDeath;
-            enemy.gameObject.SetActive(false);
-            UnityEngine.Object.Destroy(enemy.gameObject);
+            enemy.Release();
         }
         living.Clear();
-        spawned.Clear();
     }
 }

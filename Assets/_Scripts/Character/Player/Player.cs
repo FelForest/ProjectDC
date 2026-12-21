@@ -1,77 +1,26 @@
-using System.Threading;
-using Cysharp.Threading.Tasks;
-using UnityEngine;
+using System;
 
-public class Player : Character, ITurnActor
+public sealed class Player
 {
-    [SerializeField] private PlayerData playerData;
-    public override CharacterData Data => playerData != null ? playerData.CharacterData : throw new System.InvalidOperationException("Player에 PlayerData가 연결되지 않았습니다.");
-    [SerializeField] private GameObject bulletPosition;
-    [SerializeField] private Cylinder cylinder;
-    private PlayerBulletController bulletController;
-    private CancellationToken battleToken;
+    public PlayerData Data { get; }
+    public StatContainer Stat { get; }
     public BattlePile Pile { get; } = new();
+    public bool IsDead => Stat.GetStat<HealthStat>().IsDead;
 
-    public event System.Action<Player> OnDeath;
-
-    protected override void OnDead()
+    public Player(PlayerData data)
     {
-        OnDeath?.Invoke(this);
-    }
-
-    public void BeginBattle(CancellationToken token)
-    {
-        battleToken = token;
-        Pile.ResetBattle();
-    }
-
-    public void EndBattle()
-    {
-        bulletController?.ClearProjectiles();
-        if (cylinder != null)
+        if (data == null)
         {
-            cylinder.ResetBattle();
-        }
-    }
-
-    public void Fire(Bullet bullet)
-    {
-        ShootingBulletObject bulletObject = BulletObjectCreator.Instance.CreateBulletObject<ShootingBulletObject>(bullet, bulletPosition.transform);
-        bulletObject.Setup(this, battleToken);
-        bulletObject.Fire();
-        bulletController.Register(bulletObject);
-    }
-
-    public async UniTask Behave(CancellationToken token)
-    {
-        await cylinder.Fire(token);
-        await bulletController.WaitForAllBulletsAsync(token);
-    }
-    
-    protected override void Initialize()
-    {
-        base.Initialize();
-        bulletController = GetComponent<PlayerBulletController>();
-        if (bulletController == null)
-        {
-            throw new System.InvalidOperationException("Player에 PlayerBulletController가 필요합니다.");
+            throw new ArgumentNullException(nameof(data));
         }
 
-        if (playerData.BulletSet == null)
+        if (data.CharacterData == null || data.BulletSet == null)
         {
-            throw new System.InvalidOperationException("PlayerData에 초기 BulletSet이 연결되지 않았습니다.");
+            throw new InvalidOperationException("PlayerData에 CharacterData와 BulletSet이 필요합니다.");
         }
 
-        Pile.Setup(playerData.BulletSet.Bullets);
-    }
-
-    void OnEnable()
-    {
-        cylinder.OnFire += Fire;
-    }
-
-    void OnDisable()
-    {
-        cylinder.OnFire -= Fire;
+        Data = data;
+        Stat = new StatContainer(data.CharacterData);
+        Pile.Setup(data.BulletSet.Bullets);
     }
 }
