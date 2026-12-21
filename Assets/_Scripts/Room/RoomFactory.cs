@@ -3,11 +3,25 @@ using System.Collections.Generic;
 
 public sealed class RoomFactory
 {
-    private readonly Dictionary<RoomType, Func<RoomBase>> _creators = new();
+    private readonly Dictionary<RoomType, Func<RoomInfo, RoomBase>> _creators = new();
+    private readonly WaveGenerator waveGenerator;
 
-    public void Register<T>(RoomType type) where T : RoomBase, new()
+    public RoomFactory(WaveGenerator waveGenerator)
     {
-        _creators.Add(type, () => new T());
+        this.waveGenerator = waveGenerator ?? throw new ArgumentNullException(nameof(waveGenerator));
+        Register(RoomType.Battle, CreateBattleRoom);
+        Register(RoomType.Elite, CreateBattleRoom);
+        Register(RoomType.Boss, CreateBattleRoom);
+    }
+
+    public void Register(RoomType type, Func<RoomInfo, RoomBase> creator)
+    {
+        _creators.Add(type, creator);
+    }
+
+    private BattleRoom CreateBattleRoom(RoomInfo info)
+    {
+        return new BattleRoom(waveGenerator.Generate(info));
     }
 
     public bool TryCreate(RoomInfo info, out RoomBase room)
@@ -18,7 +32,7 @@ public sealed class RoomFactory
             return false;
         }
 
-        room = create();
+        room = create(info);
         room.Setup(info);
         return true;
     }

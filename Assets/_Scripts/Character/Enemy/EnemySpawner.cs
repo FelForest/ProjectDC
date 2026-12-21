@@ -1,34 +1,49 @@
+using System;
 using UnityEngine;
+using Random = System.Random;
 
 public class EnemySpawner : MonoBehaviour
 {
-    // 범위 내에 무작위로 스폰
-    
-    // 타입에 따라 근접이면 +, 원거리면 -로 하기
-
     [SerializeField] private SpawnArea spawnArea;
     [SerializeField] private LayerMask obstacleLayer;
     [SerializeField] private float checkRadius = 0.5f;
     [SerializeField] private int maxTryCount = 10;
 
-    [SerializeField] private EnemyData enemyData;
-    
     [SerializeField] private Vector2 areaSize = Vector2.one;
 
-    public bool TryGetSpawnPosition(out Vector3 result)
+    public void Spawn(Wave wave, EnemyManager enemies, int seed)
+    {
+        var random = new Random(seed);
+        ExpandArea(areaSize);
+
+        foreach (var info in wave.Enemies)
+        {
+            if (!TryGetSpawnPosition(random, out var position))
+            {
+                throw new InvalidOperationException($"{info.Data.name}의 생성 위치를 찾지 못했습니다.");
+            }
+
+            enemies.Spawn(info, position);
+        }
+    }
+
+    private bool TryGetSpawnPosition(Random random, out Vector3 result)
     {
         Bounds bounds = spawnArea.bounds;
 
         for (int i = 0; i < maxTryCount; i++)
         {
-            Vector3 point = new Vector3(Random.Range(bounds.min.x, bounds.max.x), 0, 0);
+            float x = Mathf.Lerp(bounds.min.x, bounds.max.x, (float)random.NextDouble());
+            Vector3 point = new Vector3(x, bounds.min.y, 0f);
 
             if (!spawnArea.OverlapPoint(point))
             {
                 continue;
             }
 
-            if (Physics2D.OverlapCircle(point, checkRadius, obstacleLayer))
+            // 발 위치를 기준으로 검사 원이 바닥과 겹치지 않도록 한다.
+            Vector2 center = (Vector2)point + Vector2.up * checkRadius;
+            if (Physics2D.OverlapCircle(center, checkRadius, obstacleLayer))
             {
                 continue;
             }
@@ -37,29 +52,12 @@ public class EnemySpawner : MonoBehaviour
             return true;
         }
         
-        result = Vector2.zero;
+        result = Vector3.zero;
         return false;
     }
 
-    public void Spawn(EnemyManager enemies)
+    public void ExpandArea(Vector2 direction)
     {
-        ExpandArea(areaSize);
-        for (int i = 0; i < maxTryCount; i++)
-        {
-            if (TryGetSpawnPosition(out Vector3 spawnPosition))
-            {
-                spawnPosition.y = spawnArea.bounds.min.y;
-                enemies.Spawn(enemyData, spawnPosition);
-            }
-            else
-            {
-                Debug.Log($"Spawn position {spawnPosition} does not exist");
-            }
-        }
+        spawnArea.GrowArea(direction);
     }
-
-	public void ExpandArea(Vector2 direction)
-	{
-		spawnArea.GrowArea(direction);
-	}
 }

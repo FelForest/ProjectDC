@@ -18,9 +18,9 @@ public sealed class EnemyManager : IDisposable
         this.creator = creator;
     }
 
-    public void Spawn(EnemyData data, Vector3 position)
+    public void Spawn(EnemySpawnInfo info, Vector3 position)
     {
-        var enemy = creator.Create(data, position);
+        var enemy = creator.Create(info, position);
         living.Add(enemy);
         enemy.OnDeath += ReportDeath;
     }

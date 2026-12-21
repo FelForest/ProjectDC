@@ -16,6 +16,11 @@ public sealed class StatContainer
         Setup(data.Health, data.Stats);
     }
 
+    public StatContainer(HealthStatData healthData, IReadOnlyList<StatDataBase> definitions)
+    {
+        Setup(healthData, definitions);
+    }
+
     public int CalculateDamage(int damage)
     {
         return damage;

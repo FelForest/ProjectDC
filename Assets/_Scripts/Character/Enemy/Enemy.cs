@@ -22,9 +22,10 @@ public class Enemy : Character, IPoolable<Enemy>
 
     public event System.Action<Enemy> OnDeath;
 
-    public void Setup(CharacterData data)
+    public void Setup(EnemySpawnInfo info)
     {
-        SetupCharacter(data);
+        var stat = new StatContainer(info.Health, info.Stats);
+        SetupCharacter(info.Data.CharacterData, stat);
         if (controller == null)
         {
             controller = GetComponent<EnemyController>();

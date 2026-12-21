@@ -2,6 +2,13 @@ using System;
 
 public class BattleRoom : RoomBase
 {
+    public Wave Wave { get; }
+
+    public BattleRoom(Wave wave)
+    {
+        Wave = wave ?? throw new ArgumentNullException(nameof(wave));
+    }
+
     private enum Phase
     {
         Inactive,

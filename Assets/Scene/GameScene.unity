@@ -6554,6 +6554,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   battleView: {fileID: 1885852269}
   enterBattleOnStart: 1
+  testSeed: 12345
+  testBudget: 0
+  waves:
+  - {fileID: 11400000, guid: 6c23bace0af113d459a5574d973f414c, type: 2}
 --- !u!1 &1316729449
 GameObject:
   m_ObjectHideFlags: 0
@@ -8627,7 +8631,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1610699830}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8100ab4574294854ab27bb62c6c6a614, type: 3}
   m_Name: 
@@ -8638,7 +8642,6 @@ MonoBehaviour:
     m_Bits: 2147483648
   checkRadius: 0.5
   maxTryCount: 10
-  enemyData: {fileID: 11400000, guid: 43170086a23d443ca21b976217d356d1, type: 2}
   areaSize: {x: 0, y: 0}
 --- !u!1 &1627074096
 GameObject:
@@ -11934,9 +11937,6 @@ MonoBehaviour:
   cartridgeBelt: {fileID: 1156231420}
   turnText: {fileID: 1799250106}
   enemyCreator: {fileID: 904212082}
-  enemyData: {fileID: 11400000, guid: 43170086a23d443ca21b976217d356d1, type: 2}
-  enemyTemplates:
-  - {fileID: 454485972}
   spawner: {fileID: 1610699832}
   rewards: {fileID: 0}
 --- !u!1 &1899088401

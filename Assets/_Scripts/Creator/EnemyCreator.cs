@@ -10,9 +10,9 @@ public sealed class EnemyCreator : MonoBehaviour
         poolManager = GetComponent<PoolManager>();
     }
 
-    public Enemy Create(EnemyData data, Vector3 position)
+    public Enemy Create(EnemySpawnInfo info, Vector3 position)
     {
-        var prefab = data.Prefab;
+        var prefab = info.Data.Prefab;
         if (!poolManager.TryGet(prefab, out var enemy))
         {
             enemy = Instantiate(prefab, poolManager.PoolRoot, false);
@@ -22,7 +22,7 @@ public sealed class EnemyCreator : MonoBehaviour
 
         enemy.transform.SetParent(null, false);
         enemy.transform.SetPositionAndRotation(position, prefab.transform.rotation);
-        enemy.Setup(data.CharacterData);
+        enemy.Setup(info);
         enemy.gameObject.SetActive(true);
         return enemy;
     }

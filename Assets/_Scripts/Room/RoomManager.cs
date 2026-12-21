@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 // 현재 방의 입장, 진행 상태, 완료 및 퇴장을 관리한다.
@@ -14,13 +15,14 @@ public class RoomManager : MonoBehaviour
 {
     [SerializeField] private BattleRoomView battleView;
     [SerializeField] private bool enterBattleOnStart;
-    private readonly RoomFactory factory = new();
+    [SerializeField] private int testSeed = 12345;
+    [SerializeField, Min(0)] private int testBudget;
+    [SerializeField] private List<WaveData> waves = new();
+    private RoomFactory factory;
 
     private void Awake()
     {
-        factory.Register<BattleRoom>(RoomType.Battle);
-        factory.Register<BattleRoom>(RoomType.Elite);
-        factory.Register<BattleRoom>(RoomType.Boss);
+        factory = new RoomFactory(new WaveGenerator(waves));
     }
 
     private void Start()
@@ -28,7 +30,7 @@ public class RoomManager : MonoBehaviour
         // 독립 전투 테스트 씬에서만 사용한다.
         if (enterBattleOnStart)
         {
-            TryEnterRoom(new RoomInfo(0, 0, 0, RoomType.Battle));
+            TryEnterRoom(new RoomInfo(0, testSeed, testBudget, RoomType.Battle));
         }
     }
 
