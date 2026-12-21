@@ -11,12 +11,11 @@ public class EnemySpawner : MonoBehaviour
 
     [SerializeField] private Vector2 areaSize = Vector2.one;
 
-    public void Spawn(Wave wave, EnemyManager enemies, int seed)
+    public void Spawn(SpawnGroup group, EnemyManager enemies, Random random)
     {
-        var random = new Random(seed);
         ExpandArea(areaSize);
 
-        foreach (var info in wave.Enemies)
+        foreach (var info in group.Enemies)
         {
             if (!TryGetSpawnPosition(random, out var position))
             {

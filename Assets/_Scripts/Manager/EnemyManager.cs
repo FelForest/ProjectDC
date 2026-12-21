@@ -9,13 +9,46 @@ public sealed class EnemyManager : IDisposable
     private readonly List<Enemy> living = new();
     private readonly EnemyCreator creator;
     private readonly PlayerObject player;
+    private EnemySpawner spawner;
+    private Wave wave;
+    private System.Random random;
+    private int nextGroupIndex;
+
     public event Action OnAllEnemiesDefeated;
     public int Count => living.Count;
+    public bool HasPendingGroups => wave != null && nextGroupIndex < wave.Groups.Count;
+    public bool IsAllDefeated => living.Count == 0 && !HasPendingGroups;
 
     public EnemyManager(PlayerObject player, EnemyCreator creator)
     {
         this.player = player;
         this.creator = creator;
+    }
+
+    public void SetupWave(Wave wave, EnemySpawner spawner, int seed)
+    {
+        this.wave = wave ?? throw new ArgumentNullException(nameof(wave));
+        this.spawner = spawner != null ? spawner : throw new ArgumentNullException(nameof(spawner));
+        random = new System.Random(seed);
+        nextGroupIndex = 0;
+    }
+
+    public void SpawnForTurn(int currentTurn)
+    {
+        if (!HasPendingGroups)
+        {
+            return;
+        }
+
+        var group = wave.Groups[nextGroupIndex];
+        if (currentTurn < group.SpawnTurn && living.Count > 0)
+        {
+            return;
+        }
+
+        // 조기 등장해도 다음 그룹의 예정 턴은 변경하지 않는다.
+        spawner.Spawn(group, this, random);
+        nextGroupIndex++;
     }
 
     public void Spawn(EnemySpawnInfo info, Vector3 position)
@@ -32,7 +65,7 @@ public sealed class EnemyManager : IDisposable
             return;
         }
         enemy.OnDeath -= ReportDeath;
-        if (living.Count == 0)
+        if (IsAllDefeated)
         {
             OnAllEnemiesDefeated?.Invoke();
         }

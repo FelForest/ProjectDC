@@ -12,6 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 004274a2c78460b449c4d827782c265d, type: 3}
   m_Name: WaveData
   m_EditorClassIdentifier: 
-  <Enemies>k__BackingField:
-  - enemy: {fileID: 11400000, guid: 43170086a23d443ca21b976217d356d1, type: 2}
-    count: 3
+  <Cost>k__BackingField: 0
+  <Groups>k__BackingField:
+  - <TurnDelay>k__BackingField: 0
+    <Enemies>k__BackingField:
+    - enemy: {fileID: 11400000, guid: 43170086a23d443ca21b976217d356d1, type: 2}
+      count: 3
+  - <TurnDelay>k__BackingField: 3
+    <Enemies>k__BackingField:
+    - enemy: {fileID: 11400000, guid: 43170086a23d443ca21b976217d356d1, type: 2}
+      count: 3
+  - <TurnDelay>k__BackingField: 3
+    <Enemies>k__BackingField:
+    - enemy: {fileID: 11400000, guid: 43170086a23d443ca21b976217d356d1, type: 2}
+      count: 3

@@ -33,7 +33,7 @@ public sealed class BattleRoomView : MonoBehaviour
         battle.OnVictory += Victory;
         battle.OnDefeat += room.HandleDefeat;
 
-        spawner.Spawn(room.Wave, battle.Enemies, room.Info.Seed);
+        battle.Enemies.SetupWave(room.Wave, spawner, room.Info.Seed);
         battle.StartBattle();
     }
 

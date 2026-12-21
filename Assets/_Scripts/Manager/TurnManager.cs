@@ -9,7 +9,7 @@ public sealed class TurnManager
     private readonly EnemyManager enemies;
     private readonly CartridgeBelt belt;
 
-    public int TurnCount { get; private set; }
+    public int TurnCount { get; private set; } = 1;
     public bool IsPlayerActing { get; private set; }
     public event Action<int> OnTurnChanged;
 
@@ -20,9 +20,15 @@ public sealed class TurnManager
         this.belt = belt;
     }
 
-    public async UniTask Begin(CancellationToken token)
+    public UniTask Begin(CancellationToken token)
     {
         player.BeginBattle(token);
+        return BeginTurn(token);
+    }
+
+    private async UniTask BeginTurn(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
         OnTurnChanged?.Invoke(TurnCount);
         if (belt != null)
         {
@@ -44,21 +50,21 @@ public sealed class TurnManager
         }
 
         token.ThrowIfCancellationRequested();
-        if (enemies.Count == 0)
+        if (enemies.IsAllDefeated)
         {
             return;
         }
 
-        await enemies.BeforeAct(token);
-        await enemies.Act(token);
-        await enemies.AfterAct(token);
-        token.ThrowIfCancellationRequested();
+        if (enemies.Count > 0)
+        {
+            await enemies.BeforeAct(token);
+            await enemies.Act(token);
+            await enemies.AfterAct(token);
+            token.ThrowIfCancellationRequested();
+        }
 
         TurnCount++;
-        OnTurnChanged?.Invoke(TurnCount);
-        if (belt != null)
-        {
-            await belt.FillCartridgeSlots(token);
-        }
+        enemies.SpawnForTurn(TurnCount);
+        await BeginTurn(token);
     }
 }

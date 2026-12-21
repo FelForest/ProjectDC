@@ -38,10 +38,13 @@ public sealed class BattleManager : IDisposable
         {
             return;
         }
-        if (Enemies.Count == 0)
+        if (!Enemies.HasPendingGroups)
         {
-            throw new InvalidOperationException("전투방에 적이 없습니다.");
+            throw new InvalidOperationException("전투방에 등장할 적 그룹이 없습니다.");
         }
+
+        // 첫 그룹 생성 실패는 방 입장 호출자에게 동기적으로 전달한다.
+        Enemies.SpawnForTurn(Turns.TurnCount);
         started = true;
         playerManager.OnPlayerDead += Defeat;
         Enemies.OnAllEnemiesDefeated += Victory;
@@ -70,7 +73,7 @@ public sealed class BattleManager : IDisposable
         try
         {
             await step(token);
-            if (!IsBattleOver && Enemies.Count == 0)
+            if (!IsBattleOver && Enemies.IsAllDefeated)
             {
                 Finish(true);
             }
