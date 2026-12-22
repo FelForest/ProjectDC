@@ -15,8 +15,56 @@ public class MapManager : Singleton<MapManager>
     [SerializeField] private Difficulty previewDifficulty = Difficulty.Normal;
     [SerializeField] private Vector2 previewSpacing = new Vector2(2f, 1.5f);
 
+    [Header("게임 시작 설정")]
+    [SerializeField] private bool generateMapOnStart;
+    [SerializeField] private Difficulty difficulty = Difficulty.Normal;
+
+    [Header("방 진행 관리")]
+    [SerializeField] private RoomManager roomManager;
+    [SerializeField] private MapView mapView;
+    [SerializeField] private GameObject mapRoot;
+
+    private readonly List<int> visitedRooms = new();
+    private int currentRoomId;
+
+    public IReadOnlyList<int> VisitedRooms => visitedRooms;
+
+    public int CurrentRoomId => currentRoomId;
     public MapLayout CurrentMap { get; private set; }
     public event Action<MapLayout> OnMapGenerated;
+
+    private void Start()
+    {
+        if (!generateMapOnStart)
+        {
+            return;
+        }
+
+        int seed = new System.Random().Next();
+        GenerateMap(seed, difficulty);
+    }
+
+    private void OnEnable()
+    {
+        if (mapView != null && roomManager != null)
+        {
+            mapView.OnRoomSelected += HandleRoomSelected;
+            roomManager.OnRoomCompleted += HandleRoomCompleted;
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (mapView != null)
+        {
+            mapView.OnRoomSelected -= HandleRoomSelected;
+        }
+
+        if (roomManager != null)
+        {
+            roomManager.OnRoomCompleted -= HandleRoomCompleted;
+        }
+    }
 
     public void GenerateMap(int seed, Difficulty difficulty)
     {
@@ -25,9 +73,159 @@ public class MapManager : Singleton<MapManager>
             throw new InvalidOperationException("MapManager에 MapData가 연결되지 않았습니다.");
         }
 
+        if (roomManager != null && roomManager.CurrentRoom != null)
+        {
+            throw new InvalidOperationException("방을 진행하는 동안에는 맵을 다시 생성할 수 없습니다.");
+        }
+
         var layout = CreateMap(seed, difficulty, stageCount, roomCountPerFloor, pathCount);
         CurrentMap = new RoomAssigner(mapData).Assign(layout);
+        currentRoomId = CurrentMap.Rooms[0].Id;
+        visitedRooms.Clear();
+
         OnMapGenerated?.Invoke(CurrentMap);
+    }
+
+    private void RecordVisit(int roomId)
+    {
+        if (visitedRooms.Contains(roomId))
+        {
+            return;
+        }
+
+        visitedRooms.Add(roomId);
+    }
+
+    public bool CanEnterRoom(int roomId)
+    {
+        if (CurrentMap == null || roomManager == null || roomManager.CurrentRoom != null)
+        {
+            return false;
+        }
+
+        if (visitedRooms.Count == 0)
+        {
+            return roomId == CurrentMap.Rooms[0].Id;
+        }
+
+        if (visitedRooms.Contains(roomId))
+        {
+            return false;
+        }
+
+        foreach (var edge in CurrentMap.Connections)
+        {
+            if (edge.FromId == currentRoomId && edge.ToId == roomId)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void RefreshMap()
+    {
+        if (CurrentMap == null || mapView == null)
+        {
+            return;
+        }
+
+        if (visitedRooms.Count == 0)
+        {
+            mapView.SetRoomSelectionState(CurrentMap.Rooms[0].Id, RoomSelectionState.Available);
+            return;
+        }
+
+        mapView.ShowProgress(currentRoomId, visitedRooms);
+    }
+
+    private bool TryGetRoomInfo(int roomId, out RoomInfo info)
+    {
+        if (CurrentMap != null)
+        {
+            for (int i = 0; i < CurrentMap.Rooms.Count; i++)
+            {
+                var room = CurrentMap.Rooms[i];
+                if (room.Id == roomId)
+                {
+                    info = room;
+                    return true;
+                }
+            }
+        }
+
+        info = default;
+        return false;
+    }
+
+    private void HandleRoomSelected(int roomId)
+    {
+        if (!CanEnterRoom(roomId))
+        {
+            RefreshMap();
+            return;
+        }
+
+        if (!TryGetRoomInfo(roomId, out var info))
+        {
+            Debug.LogError($"방 정보를 찾을 수 없습니다. Id: {roomId}");
+            RefreshMap();
+            return;
+        }
+
+        // 시작방은 실제 입장 없이 다음 방을 활성화한다.
+        if (info.Type == RoomType.Start)
+        {
+            RecordVisit(roomId);
+            RefreshMap();
+            return;
+        }
+
+        if (mapRoot == null)
+        {
+            Debug.LogError("MapRoot가 연결되지 않았습니다.");
+            RefreshMap();
+            return;
+        }
+
+        if (!roomManager.TryEnterRoom(info))
+        {
+            RefreshMap();
+            return;
+        }
+
+        // 입장 도중 즉시 완료된 방은 맵을 다시 닫지 않는다.
+        if (roomManager.CurrentRoom != null)
+        {
+            currentRoomId = roomId;
+            CloseMap();
+        }
+    }
+
+    private void HandleRoomCompleted(int roomId)
+    {
+        if (CurrentMap == null)
+        {
+            return;
+        }
+
+        currentRoomId = roomId;
+
+        RecordVisit(roomId);
+        roomManager.ExitRoom();
+        OpenMap();
+        RefreshMap();
+    }
+
+    private void OpenMap()
+    {
+        mapRoot.SetActive(true);
+    }
+
+    private void CloseMap()
+    {
+        mapRoot.SetActive(false);
     }
 
     public static MapLayout CreateMap(int seed, Difficulty difficulty,

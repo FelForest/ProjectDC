@@ -12,6 +12,8 @@ public sealed class RoomFactory
         Register(RoomType.Battle, CreateBattleRoom);
         Register(RoomType.Elite, CreateBattleRoom);
         Register(RoomType.Boss, CreateBattleRoom);
+
+        Register(RoomType.Rest, _ => new CampRoom());
     }
 
     public void Register(RoomType type, Func<RoomInfo, RoomBase> creator)

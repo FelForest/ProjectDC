@@ -21,7 +21,12 @@ public class MapView : MonoBehaviour
     [SerializeField] private Vector2 offset = Vector2.zero;
     [SerializeField] private Vector2 roomSize = new Vector2(100f, 100f);
     [SerializeField, Min(1f)] private float lineWidth = 3f;
-    [SerializeField] private Color lineColor = new Color(0.6f, 0.6f, 0.6f);
+
+    [Header("진행 경로 표시")]
+    [SerializeField] private Color visitedLineColor = new Color(0.35f, 0.85f, 0.75f, 1f);
+    [SerializeField] private Color availableLineColor = new Color(1f, 0.8f, 0.25f, 1f);
+    [SerializeField] private Color lockedLineColor = new Color(0.6f, 0.6f, 0.6f, 0.35f);
+    [SerializeField, Min(1f)] private float visitedLineWidth = 6f;
 
     private readonly Dictionary<int, RoomView> _roomViews = new();
     private readonly List<Image> _lines = new();
@@ -78,15 +83,18 @@ public class MapView : MonoBehaviour
         // 연결선을 먼저 만들어 방 아이콘 뒤에 표시한다.
         foreach (var edge in map.Connections)
         {
-            _lines.Add(CreateLine(edge, lines));
+            var line = CreateLine(edge, lines);
+            line.color = lockedLineColor;
+            line.rectTransform.sizeDelta = new Vector2(0f, lineWidth);
+            _lines.Add(line);
         }
         foreach (var info in map.Rooms)
         {
             RoomView view = Instantiate(roomPrefab, rooms);
             view.name = $"방_{info.Id}_{info.Type}";
             var rect = (RectTransform)view.transform;
-            rect.anchorMin = new Vector2(0f, 0.5f);
-            rect.anchorMax = new Vector2(0f, 0.5f);
+            rect.anchorMin = new Vector2(0.5f, 0f);
+            rect.anchorMax = new Vector2(0.5f, 0f);
             rect.pivot = new Vector2(0.5f, 0.5f);
             view.Setup(info, roomIcons, info.Floor == 0
                 ? RoomSelectionState.Available : RoomSelectionState.Locked);
@@ -121,9 +129,9 @@ public class MapView : MonoBehaviour
     private void ApplyLayout()
     {
         content.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,
-            _map.BossFloor * roomSpacing.x + padding.x * 2f);
+            (_map.RoomCountPerFloor - 1) * roomSpacing.x + padding.x * 2f);
         content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
-            (_map.RoomCountPerFloor - 1) * roomSpacing.y + padding.y * 2f);
+            _map.BossFloor * roomSpacing.y + padding.y * 2f);
         _generatedRoot.anchoredPosition = offset;
 
         foreach (var pair in _roomViews)
@@ -152,18 +160,27 @@ public class MapView : MonoBehaviour
         view.SetSelectionState(state);
     }
 
-    // 현재 방을 클리어한 뒤 외부 진행 관리자가 호출한다. 클릭만으로 다음 방을 열지는 않는다.
-    public void ShowNextRooms(int currentRoomId)
+    public void ShowProgress(int currentRoomId, IReadOnlyList<int> visitedRooms)
     {
         if (_map == null || !_roomViews.ContainsKey(currentRoomId))
         {
             throw new ArgumentOutOfRangeException(nameof(currentRoomId));
         }
-        foreach (var pair in _roomViews)
+        if (visitedRooms == null)
         {
-            pair.Value.SetSelectionState(pair.Key == currentRoomId
-                ? RoomSelectionState.Selected : RoomSelectionState.Locked);
+            throw new ArgumentNullException(nameof(visitedRooms));
         }
+
+        foreach (var view in _roomViews.Values)
+        {
+            view.SetSelectionState(RoomSelectionState.Locked);
+        }
+        foreach (int roomId in visitedRooms)
+        {
+            _roomViews[roomId].SetSelectionState(RoomSelectionState.Visited);
+        }
+
+        _roomViews[currentRoomId].SetSelectionState(RoomSelectionState.Selected);
         foreach (var edge in _map.Connections)
         {
             if (edge.FromId == currentRoomId)
@@ -171,6 +188,46 @@ public class MapView : MonoBehaviour
                 _roomViews[edge.ToId].SetSelectionState(RoomSelectionState.Available);
             }
         }
+
+        UpdatePathLines(currentRoomId, visitedRooms);
+    }
+
+    private void UpdatePathLines(int currentRoomId, IReadOnlyList<int> visitedRooms)
+    {
+        for (int i = 0; i < _map.Connections.Count; i++)
+        {
+            var edge = _map.Connections[i];
+            var line = _lines[i];
+            Color color = lockedLineColor;
+            float width = lineWidth;
+
+            if (IsVisitedPath(edge, visitedRooms))
+            {
+                color = visitedLineColor;
+                width = visitedLineWidth;
+            }
+            else if (edge.FromId == currentRoomId)
+            {
+                color = availableLineColor;
+            }
+
+            line.color = color;
+            var rect = line.rectTransform;
+            rect.sizeDelta = new Vector2(rect.sizeDelta.x, width);
+        }
+    }
+
+    private static bool IsVisitedPath(MapConnection edge, IReadOnlyList<int> visitedRooms)
+    {
+        for (int i = 1; i < visitedRooms.Count; i++)
+        {
+            if (visitedRooms[i - 1] == edge.FromId && visitedRooms[i] == edge.ToId)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public void Clear()
@@ -219,19 +276,15 @@ public class MapView : MonoBehaviour
         {
             return;
         }
-        foreach (var pair in _roomViews)
-        {
-            pair.Value.SetSelectionState(pair.Key == roomId
-                ? RoomSelectionState.Selected : RoomSelectionState.Locked);
-        }
-        // 실제 방 생성과 입장은 이 이벤트를 구독하는 RoomManager에서 연결한다.
+
         OnRoomSelected?.Invoke(roomId);
     }
 
     private Vector2 GetRoomPosition(int roomId)
     {
-        return new Vector2(padding.x + roomId / 10 * roomSpacing.x,
-            _map.GetRowOffset(roomId) * roomSpacing.y);
+        float x = _map.GetRowOffset(roomId) * roomSpacing.x;
+        float y = padding.y + roomId / 10 * roomSpacing.y;
+        return new Vector2(x, y);
     }
 
     private static RectTransform CreateLayer(string layerName, RectTransform parent)
@@ -254,21 +307,20 @@ public class MapView : MonoBehaviour
 
         var rect = (RectTransform)line.transform;
         rect.SetParent(parent, false);
-        rect.anchorMin = new Vector2(0f, 0.5f);
-        rect.anchorMax = new Vector2(0f, 0.5f);
+        rect.anchorMin = new Vector2(0.5f, 0f);
+        rect.anchorMax = new Vector2(0.5f, 0f);
         rect.pivot = new Vector2(0.5f, 0.5f);
         return image;
     }
 
     private void UpdateLine(MapConnection edge, Image image)
     {
-        image.color = lineColor;
         var rect = image.rectTransform;
         Vector2 from = GetRoomPosition(edge.FromId);
         Vector2 to = GetRoomPosition(edge.ToId);
         Vector2 direction = to - from;
         rect.anchoredPosition = (from + to) * 0.5f;
-        rect.sizeDelta = new Vector2(direction.magnitude, Mathf.Max(1f, lineWidth));
+        rect.sizeDelta = new Vector2(direction.magnitude, rect.sizeDelta.y);
         rect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
     }
 

@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 
 // 씬에 남는 것은 UI와 배치 정보뿐이다. 전투 상태는 입장할 때마다 새로 만든다.
-public sealed class BattleRoomView : MonoBehaviour
+public sealed class BattleRoomView : RoomObject
 {
     [SerializeField] private PlayerManager playerManager;
     [SerializeField] private CartridgeBelt cartridgeBelt;
@@ -15,7 +15,32 @@ public sealed class BattleRoomView : MonoBehaviour
     public BattleManager CurrentBattle { get; private set; }
     private BattleRoom room;
 
-    public void Open(BattleRoom battleRoom)
+    protected override void OnBound(RoomBase room)
+    {
+        if (room is not BattleRoom battleRoom)
+        {
+            throw new ArgumentException("BattleRoom만 연결할 수 있습니다.", nameof(room));
+        }
+
+        battleRoom.OnBattleRequested += StartBattle;
+    }
+
+    protected override void OnUnbound(RoomBase room)
+    {
+        if (room is BattleRoom battleRoom)
+        {
+            battleRoom.OnBattleRequested -= StartBattle;
+        }
+
+        Close();
+    }
+
+    private void StartBattle()
+    {
+        Open((BattleRoom)Room);
+    }
+
+    private void Open(BattleRoom battleRoom)
     {
         if (CurrentBattle != null)
         {
@@ -63,7 +88,7 @@ public sealed class BattleRoomView : MonoBehaviour
         rewards.SetReward();
     }
 
-    public void Close()
+    private void Close()
     {
         var battle = CurrentBattle;
         if (battle == null)
@@ -85,10 +110,5 @@ public sealed class BattleRoomView : MonoBehaviour
         {
             turnText.text = string.Empty;
         }
-    }
-
-    private void OnDestroy()
-    {
-        Close();
     }
 }

@@ -6,7 +6,8 @@ public enum RoomSelectionState
 {
     Locked,    // 선택 불가
     Available, // 선택 가능
-    Selected   // 선택됨
+    Selected,  // 현재 위치
+    Visited    // 방문 완료
 }
 
 [RequireComponent(typeof(RectTransform), typeof(Button))]
@@ -17,6 +18,8 @@ public class RoomView : MonoBehaviour
     [SerializeField] private Color lockedColor = new Color(0.4f, 0.4f, 0.4f, 0.6f);
     [SerializeField] private Color availableColor = Color.white;
     [SerializeField] private Color selectedColor = new Color(1f, 0.8f, 0.25f);
+
+    [SerializeField] private Color visitedColor = new Color(0.35f, 0.85f, 0.75f, 1f);
 
     private Button _button;
     private bool _isSetup;
@@ -102,6 +105,9 @@ public class RoomView : MonoBehaviour
             {
                 case RoomSelectionState.Available:
                     icon.color = availableColor;
+                    break;
+                case RoomSelectionState.Visited:
+                    icon.color = visitedColor;
                     break;
                 case RoomSelectionState.Selected:
                     icon.color = selectedColor;
