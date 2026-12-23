@@ -20,7 +20,7 @@ public sealed class RoomAssigner
             throw new InvalidOperationException($"{layout.Difficulty} 난이도의 층별 예산이 부족합니다.");
         }
 
-        var previousRooms = GetPreviousRooms(layout.Connections);
+        var previousRooms = GetPreviousRooms(layout);
         var assignedTypes = new Dictionary<int, RoomType>(layout.Rooms.Count);
         var rooms = new List<RoomInfo>(layout.Rooms.Count);
 
@@ -34,14 +34,13 @@ public sealed class RoomAssigner
             assignedTypes.Add(info.Id, type);
         }
 
-        return new MapLayout(layout.Seed, layout.Difficulty, layout.GenerationAttempts,
-            rooms, new List<MapConnection>(layout.Connections), layout.StageCount, layout.RoomCountPerFloor);
+        return new MapLayout(layout, rooms);
     }
 
-    private static Dictionary<int, List<int>> GetPreviousRooms(IReadOnlyList<MapConnection> connections)
+    private static Dictionary<int, List<int>> GetPreviousRooms(MapLayout layout)
     {
         var result = new Dictionary<int, List<int>>();
-        foreach (var connection in connections)
+        foreach (var connection in layout.EnumerateConnections())
         {
             if (!result.TryGetValue(connection.ToId, out var previous))
             {

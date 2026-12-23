@@ -81,9 +81,9 @@ public class MapView : MonoBehaviour
         RectTransform rooms = CreateLayer("방", _generatedRoot);
 
         // 연결선을 먼저 만들어 방 아이콘 뒤에 표시한다.
-        foreach (var edge in map.Connections)
+        foreach (var edge in map.EnumerateConnections())
         {
-            var line = CreateLine(edge, lines);
+            var line = CreateLine(edge.FromId, edge.ToId, lines);
             line.color = lockedLineColor;
             line.rectTransform.sizeDelta = new Vector2(0f, lineWidth);
             _lines.Add(line);
@@ -140,9 +140,11 @@ public class MapView : MonoBehaviour
             rect.sizeDelta = roomSize;
             rect.anchoredPosition = GetRoomPosition(pair.Key);
         }
-        for (int i = 0; i < _lines.Count; i++)
+        int index = 0;
+        foreach (var edge in _map.EnumerateConnections())
         {
-            UpdateLine(_map.Connections[i], _lines[i]);
+            UpdateLine(edge.FromId, edge.ToId, _lines[index]);
+            index++;
         }
     }
 
@@ -193,14 +195,15 @@ public class MapView : MonoBehaviour
 
     private void UpdatePathLines(int currentRoomId, IReadOnlyList<int> visitedRooms)
     {
-        for (int i = 0; i < _map.Connections.Count; i++)
+        int index = 0;
+        foreach (var edge in _map.EnumerateConnections())
         {
-            var edge = _map.Connections[i];
-            var line = _lines[i];
+            var line = _lines[index];
+            index++;
             Color color = lockedLineColor;
             float width = lineWidth;
 
-            if (IsVisitedPath(edge, visitedRooms))
+            if (IsVisitedPath(edge.FromId, edge.ToId, visitedRooms))
             {
                 color = visitedLineColor;
                 width = visitedLineWidth;
@@ -216,11 +219,11 @@ public class MapView : MonoBehaviour
         }
     }
 
-    private static bool IsVisitedPath(MapConnection edge, IReadOnlyList<int> visitedRooms)
+    private static bool IsVisitedPath(int fromId, int toId, IReadOnlyList<int> visitedRooms)
     {
         for (int i = 1; i < visitedRooms.Count; i++)
         {
-            if (visitedRooms[i - 1] == edge.FromId && visitedRooms[i] == edge.ToId)
+            if (visitedRooms[i - 1] == fromId && visitedRooms[i] == toId)
             {
                 return true;
             }
@@ -298,9 +301,9 @@ public class MapView : MonoBehaviour
         return rect;
     }
 
-    private static Image CreateLine(MapConnection edge, RectTransform parent)
+    private static Image CreateLine(int fromId, int toId, RectTransform parent)
     {
-        var line = new GameObject($"연결_{edge.FromId}_{edge.ToId}", typeof(RectTransform), typeof(Image));
+        var line = new GameObject($"연결_{fromId}_{toId}", typeof(RectTransform), typeof(Image));
         var image = line.GetComponent<Image>();
         image.raycastTarget = false;
 
@@ -312,11 +315,11 @@ public class MapView : MonoBehaviour
         return image;
     }
 
-    private void UpdateLine(MapConnection edge, Image image)
+    private void UpdateLine(int fromId, int toId, Image image)
     {
         var rect = image.rectTransform;
-        Vector2 from = GetRoomPosition(edge.FromId);
-        Vector2 to = GetRoomPosition(edge.ToId);
+        Vector2 from = GetRoomPosition(fromId);
+        Vector2 to = GetRoomPosition(toId);
         Vector2 direction = to - from;
         rect.anchoredPosition = (from + to) * 0.5f;
         rect.sizeDelta = new Vector2(direction.magnitude, rect.sizeDelta.y);

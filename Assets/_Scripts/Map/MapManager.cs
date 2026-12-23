@@ -443,16 +443,14 @@ public class MapManager : Singleton<MapManager>
             error = "모든 층에 방이 하나 이상 필요합니다.";
             return false;
         }
-        var checkedByFloor = CreateFloorLists(map.StageCount);
-        foreach (var edge in map.Connections)
+        foreach (var edge in map.EnumerateConnections())
         {
-            if (edge == null || !rooms.ContainsKey(edge.FromId) || !rooms.ContainsKey(edge.ToId))
+            if (!rooms.TryGetValue(edge.FromId, out var from)
+                || !rooms.TryGetValue(edge.ToId, out var to))
             {
                 error = "존재하지 않는 방에 연결되어 있습니다.";
                 return false;
             }
-            var from = rooms[edge.FromId];
-            var to = rooms[edge.ToId];
             if (to.Floor != from.Floor + 1
                 || (from.Floor != 0 && !to.IsBoss && Math.Abs(to.RoomNumber - from.RoomNumber) > 1)
                 || !keys.Add((edge.FromId, edge.ToId)))
@@ -462,13 +460,13 @@ public class MapManager : Singleton<MapManager>
             }
             if (from.Floor > 0 && !to.IsBoss)
             {
-                var floorEdges = checkedByFloor[from.Floor];
-                if (CrossesExisting(rooms, floorEdges, from.RoomNumber, to.RoomNumber))
+                // 일반 층은 한 칸까지만 이동하므로 양 끝의 열을 바꾼 대각선만 교차한다.
+                int direction = to.RoomNumber - from.RoomNumber;
+                if (direction != 0 && keys.Contains((from.Id + direction, to.Id - direction)))
                 {
                     error = "X자로 교차하는 연결이 있습니다.";
                     return false;
                 }
-                floorEdges.Add(edge);
             }
             outgoing[from.Id]++;
             incoming[to.Id]++;
@@ -491,7 +489,7 @@ public class MapManager : Singleton<MapManager>
     private void GeneratePreview()
     {
         GenerateMap(previewSeed, previewDifficulty);
-        Debug.Log($"맵 생성 완료: 시드 {CurrentMap.Seed}, 방 {CurrentMap.Rooms.Count}개, 연결 {CurrentMap.Connections.Count}개, 시도 {CurrentMap.GenerationAttempts}회", this);
+        Debug.Log($"맵 생성 완료: 시드 {CurrentMap.Seed}, 방 {CurrentMap.Rooms.Count}개, 연결 {CurrentMap.ConnectionCount}개, 시도 {CurrentMap.GenerationAttempts}회", this);
     }
 
     private void OnDrawGizmosSelected()
@@ -510,7 +508,7 @@ public class MapManager : Singleton<MapManager>
             Gizmos.DrawSphere(position, room.IsBoss ? 0.25f : 0.15f);
         }
         Gizmos.color = Color.gray;
-        foreach (var edge in CurrentMap.Connections)
+        foreach (var edge in CurrentMap.EnumerateConnections())
         {
             Gizmos.DrawLine(positions[edge.FromId], positions[edge.ToId]);
         }
@@ -538,7 +536,7 @@ public sealed class MapLayout
     public int BossFloor => StageCount + 1;
     public int RoomCountPerFloor { get; }
     public IReadOnlyList<RoomInfo> Rooms { get; }
-    public IReadOnlyList<MapConnection> Connections { get; }
+    public int ConnectionCount { get; }
 
     private readonly Dictionary<int, RoomInfo> roomsById;
     private readonly Dictionary<int, List<int>> adjacencyList;
@@ -552,13 +550,30 @@ public sealed class MapLayout
         Difficulty = difficulty;
         GenerationAttempts = generationAttempts;
         Rooms = new List<RoomInfo>(rooms).AsReadOnly();
-        Connections = new List<MapConnection>(connections).AsReadOnly();
 
         roomsById = new Dictionary<int, RoomInfo>(rooms.Count);
         adjacencyList = new Dictionary<int, List<int>>(rooms.Count);
 
         BuildRoomIndex();
-        BuildAdjacencyList();
+        BuildAdjacencyList(connections);
+        ConnectionCount = connections.Count;
+    }
+
+    internal MapLayout(MapLayout source, List<RoomInfo> rooms)
+    {
+        Seed = source.Seed;
+        Difficulty = source.Difficulty;
+        GenerationAttempts = source.GenerationAttempts;
+        StageCount = source.StageCount;
+        RoomCountPerFloor = source.RoomCountPerFloor;
+        ConnectionCount = source.ConnectionCount;
+
+        Rooms = new List<RoomInfo>(rooms).AsReadOnly();
+        roomsById = new Dictionary<int, RoomInfo>(rooms.Count);
+        BuildRoomIndex();
+
+        // 방 타입과 예산을 배정해도 연결 관계는 그대로 유지된다.
+        adjacencyList = source.adjacencyList;
     }
 
     private void BuildRoomIndex()
@@ -569,13 +584,13 @@ public sealed class MapLayout
         }
     }
 
-    private void BuildAdjacencyList()
+    private void BuildAdjacencyList(IReadOnlyList<MapConnection> connections)
     {
-        foreach (var edge in Connections)
+        foreach (var edge in connections)
         {
             if (edge == null)
             {
-                continue;
+                throw new ArgumentException("연결 정보가 비어 있습니다.", nameof(connections));
             }
 
             if (!adjacencyList.TryGetValue(edge.FromId, out var nextRooms))
@@ -585,6 +600,18 @@ public sealed class MapLayout
             }
 
             nextRooms.Add(edge.ToId);
+        }
+    }
+
+    public IEnumerable<(int FromId, int ToId)> EnumerateConnections()
+    {
+        foreach (var pair in adjacencyList)
+        {
+            var nextRooms = pair.Value;
+            for (int i = 0; i < nextRooms.Count; i++)
+            {
+                yield return (pair.Key, nextRooms[i]);
+            }
         }
     }
 
