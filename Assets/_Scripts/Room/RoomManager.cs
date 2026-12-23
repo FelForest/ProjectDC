@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 public class RoomManager : MonoBehaviour
@@ -15,6 +17,10 @@ public class RoomManager : MonoBehaviour
     [SerializeField] private bool enterBattleOnStart;
     [SerializeField] private int testSeed = 12345;
     [SerializeField, Min(0)] private int testBudget;
+
+    private readonly Queue<RoomInfo> pendingRooms = new();
+    private readonly Dictionary<int, RoomBase> preparedRooms = new();
+    private CancellationTokenSource prepareCts;
 
     private RoomFactory factory;
     private RoomObject currentRoomObject;
@@ -38,7 +44,71 @@ public class RoomManager : MonoBehaviour
         }
     }
 
-    // 입장할 방의 데이터만 생성한다.
+    public void EnqueueRoom(RoomInfo info)
+    {
+        pendingRooms.Enqueue(info);
+
+        if (prepareCts != null)
+        {
+            return;
+        }
+
+        prepareCts = new CancellationTokenSource();
+        PrepareRoomsAsync(prepareCts).Forget();
+    }
+
+    private async UniTask PrepareRoomsAsync(CancellationTokenSource cts)
+    {
+        var token = cts.Token;
+
+        try
+        {
+            while (pendingRooms.Count > 0)
+            {
+                await UniTask.NextFrame(token);
+                token.ThrowIfCancellationRequested();
+
+                var info = pendingRooms.Dequeue();
+                if (preparedRooms.ContainsKey(info.Id))
+                {
+                    continue;
+                }
+
+                if (!factory.TryCreate(info, out var room))
+                {
+                    Debug.LogWarning($"방 선행 생성 실패. Id: {info.Id}, Type: {info.Type}");
+                    continue;
+                }
+
+                preparedRooms.Add(info.Id, room);
+            }
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            // 방 선택 또는 맵 초기화로 인한 정상적인 취소
+        }
+        finally
+        {
+            // 취소 직후 시작한 새 작업의 토큰은 유지한다.
+            if (prepareCts == cts)
+            {
+                prepareCts = null;
+            }
+
+            cts.Dispose();
+        }
+    }
+
+    public void ClearPreparedRooms()
+    {
+        var cts = prepareCts;
+        prepareCts = null;
+        cts?.Cancel();
+
+        pendingRooms.Clear();
+        preparedRooms.Clear();
+    }
+
     public bool TryEnterRoom(RoomInfo info)
     {
         if (CurrentRoom != null)
@@ -46,13 +116,22 @@ public class RoomManager : MonoBehaviour
             return false;
         }
 
-        if (!factory.TryCreate(info, out var room))
+        if (!preparedRooms.TryGetValue(info.Id, out var room))
         {
-            Debug.LogWarning($"등록되지 않은 방입니다. Id: {info.Id}, Type: {info.Type}");
+            if (!factory.TryCreate(info, out room))
+            {
+                Debug.LogWarning($"등록되지 않은 방입니다. Id: {info.Id}, Type: {info.Type}");
+                return false;
+            }
+        }
+
+        if (!TryEnterRoom(room))
+        {
             return false;
         }
 
-        return TryEnterRoom(room);
+        ClearPreparedRooms();
+        return true;
     }
 
     private bool TryEnterRoom(RoomBase room)
@@ -120,6 +199,11 @@ public class RoomManager : MonoBehaviour
             return;
         }
 
+        if (CurrentStatus != RoomStatus.Cleared)
+        {
+            ClearPreparedRooms();
+        }
+
         var room = CurrentRoom;
         room.OnCompleted -= HandleRoomCompleted;
 
@@ -137,5 +221,6 @@ public class RoomManager : MonoBehaviour
     private void OnDisable()
     {
         ExitRoom();
+        ClearPreparedRooms();
     }
 }

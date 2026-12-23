@@ -80,6 +80,11 @@ public class MapManager : Singleton<MapManager>
 
         var layout = CreateMap(seed, difficulty, stageCount, roomCountPerFloor, pathCount);
         CurrentMap = new RoomAssigner(mapData).Assign(layout);
+        if (roomManager != null)
+        {
+            roomManager.ClearPreparedRooms();
+        }
+
         currentRoomId = CurrentMap.Rooms[0].Id;
         visitedRooms.Clear();
 
@@ -159,6 +164,29 @@ public class MapManager : Singleton<MapManager>
         return false;
     }
 
+    private void PrepareNextRooms(int roomId)
+    {
+        foreach (var edge in CurrentMap.Connections)
+        {
+            if (edge.FromId != roomId)
+            {
+                continue;
+            }
+
+            if (visitedRooms.Contains(edge.ToId))
+            {
+                continue;
+            }
+
+            if (!TryGetRoomInfo(edge.ToId, out var info))
+            {
+                continue;
+            }
+
+            roomManager.EnqueueRoom(info);
+        }
+    }
+
     private void HandleRoomSelected(int roomId)
     {
         if (!CanEnterRoom(roomId))
@@ -178,6 +206,8 @@ public class MapManager : Singleton<MapManager>
         if (info.Type == RoomType.Start)
         {
             RecordVisit(roomId);
+            roomManager.ClearPreparedRooms();
+            PrepareNextRooms(roomId);
             RefreshMap();
             return;
         }
@@ -194,6 +224,8 @@ public class MapManager : Singleton<MapManager>
             RefreshMap();
             return;
         }
+
+        PrepareNextRooms(roomId);
 
         // 입장 도중 즉시 완료된 방은 맵을 다시 닫지 않는다.
         if (roomManager.CurrentRoom != null)
