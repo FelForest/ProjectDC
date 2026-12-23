@@ -181,12 +181,11 @@ public class MapView : MonoBehaviour
         }
 
         _roomViews[currentRoomId].SetSelectionState(RoomSelectionState.Selected);
-        foreach (var edge in _map.Connections)
+        var nextRooms = _map.GetNextRoomIds(currentRoomId);
+
+        for (int i = 0; i < nextRooms.Count; i++)
         {
-            if (edge.FromId == currentRoomId)
-            {
-                _roomViews[edge.ToId].SetSelectionState(RoomSelectionState.Available);
-            }
+            _roomViews[nextRooms[i]].SetSelectionState(RoomSelectionState.Available);
         }
 
         UpdatePathLines(currentRoomId, visitedRooms);

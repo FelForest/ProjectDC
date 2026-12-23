@@ -118,15 +118,7 @@ public class MapManager : Singleton<MapManager>
             return false;
         }
 
-        foreach (var edge in CurrentMap.Connections)
-        {
-            if (edge.FromId == currentRoomId && edge.ToId == roomId)
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return CurrentMap.IsConnected(currentRoomId, roomId);
     }
 
     private void RefreshMap()
@@ -145,45 +137,18 @@ public class MapManager : Singleton<MapManager>
         mapView.ShowProgress(currentRoomId, visitedRooms);
     }
 
-    private bool TryGetRoomInfo(int roomId, out RoomInfo info)
-    {
-        if (CurrentMap != null)
-        {
-            for (int i = 0; i < CurrentMap.Rooms.Count; i++)
-            {
-                var room = CurrentMap.Rooms[i];
-                if (room.Id == roomId)
-                {
-                    info = room;
-                    return true;
-                }
-            }
-        }
-
-        info = default;
-        return false;
-    }
-
     private void PrepareNextRooms(int roomId)
     {
-        foreach (var edge in CurrentMap.Connections)
+        var nextRooms = CurrentMap.GetNextRoomIds(roomId);
+
+        for (int i = 0; i < nextRooms.Count; i++)
         {
-            if (edge.FromId != roomId)
-            {
-                continue;
-            }
+            int nextId = nextRooms[i];
 
-            if (visitedRooms.Contains(edge.ToId))
+            if (CurrentMap.TryGetRoomInfo(nextId, out var info))
             {
-                continue;
+                roomManager.EnqueueRoom(info);
             }
-
-            if (!TryGetRoomInfo(edge.ToId, out var info))
-            {
-                continue;
-            }
-
-            roomManager.EnqueueRoom(info);
         }
     }
 
@@ -195,7 +160,7 @@ public class MapManager : Singleton<MapManager>
             return;
         }
 
-        if (!TryGetRoomInfo(roomId, out var info))
+        if (!CurrentMap.TryGetRoomInfo(roomId, out var info))
         {
             Debug.LogError($"방 정보를 찾을 수 없습니다. Id: {roomId}");
             RefreshMap();
@@ -575,6 +540,9 @@ public sealed class MapLayout
     public IReadOnlyList<RoomInfo> Rooms { get; }
     public IReadOnlyList<MapConnection> Connections { get; }
 
+    private readonly Dictionary<int, RoomInfo> roomsById;
+    private readonly Dictionary<int, List<int>> adjacencyList;
+
     public MapLayout(int seed, Difficulty difficulty, int generationAttempts,
         List<RoomInfo> rooms, List<MapConnection> connections, int stageCount, int roomCountPerFloor)
     {
@@ -585,6 +553,60 @@ public sealed class MapLayout
         GenerationAttempts = generationAttempts;
         Rooms = new List<RoomInfo>(rooms).AsReadOnly();
         Connections = new List<MapConnection>(connections).AsReadOnly();
+
+        roomsById = new Dictionary<int, RoomInfo>(rooms.Count);
+        adjacencyList = new Dictionary<int, List<int>>(rooms.Count);
+
+        BuildRoomIndex();
+        BuildAdjacencyList();
+    }
+
+    private void BuildRoomIndex()
+    {
+        foreach (var room in Rooms)
+        {
+            roomsById.TryAdd(room.Id, room);
+        }
+    }
+
+    private void BuildAdjacencyList()
+    {
+        foreach (var edge in Connections)
+        {
+            if (edge == null)
+            {
+                continue;
+            }
+
+            if (!adjacencyList.TryGetValue(edge.FromId, out var nextRooms))
+            {
+                nextRooms = new List<int>();
+                adjacencyList.Add(edge.FromId, nextRooms);
+            }
+
+            nextRooms.Add(edge.ToId);
+        }
+    }
+
+    public bool TryGetRoomInfo(int roomId, out RoomInfo info)
+    {
+        return roomsById.TryGetValue(roomId, out info);
+    }
+
+    public IReadOnlyList<int> GetNextRoomIds(int roomId)
+    {
+        if (adjacencyList.TryGetValue(roomId, out var nextRooms))
+        {
+            return nextRooms;
+        }
+
+        return Array.Empty<int>();
+    }
+
+    public bool IsConnected(int fromId, int toId)
+    {
+        return adjacencyList.TryGetValue(fromId, out var nextRooms)
+            && nextRooms.Contains(toId);
     }
 
     public float GetRowOffset(int roomId)
