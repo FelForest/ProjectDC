@@ -8,6 +8,8 @@ public sealed class BattleManager : IDisposable
     private readonly PlayerManager playerManager;
     private readonly PlayerObject player;
     private readonly CartridgeBelt belt;
+    private readonly EconomyManager economyManager;
+    private readonly Wallet wallet;
     private bool running;
     private bool started;
     private bool disposed;
@@ -19,17 +21,27 @@ public sealed class BattleManager : IDisposable
     public event Action OnVictory;
     public event Action OnDefeat;
 
-    public BattleManager(PlayerManager playerManager, CartridgeBelt belt, EnemyCreator enemyCreator)
+    public BattleManager(
+        PlayerManager playerManager,
+        CartridgeBelt belt,
+        EnemyCreator enemyCreator,
+        int seed)
     {
-        if (playerManager == null || playerManager.PlayerObject == null)
+        if (playerManager == null ||
+            playerManager.PlayerObject == null ||
+            playerManager.Player == null)
         {
             throw new InvalidOperationException("전투에 필요한 PlayerManager 또는 Player가 연결되지 않았습니다.");
         }
         this.playerManager = playerManager;
         player = playerManager.PlayerObject;
+        wallet = playerManager.Player.Wallet;
         this.belt = belt;
         Enemies = new EnemyManager(player, enemyCreator);
         Turns = new TurnManager(player, Enemies, belt);
+
+        // 몬스터 스폰과 재화 추첨에 서로 다른 난수 스트림을 사용한다.
+        economyManager = new EconomyManager(seed ^ 0x5F3759DF);
     }
 
     public void StartBattle()
@@ -47,6 +59,8 @@ public sealed class BattleManager : IDisposable
         Enemies.SpawnForTurn(Turns.TurnCount);
         started = true;
         playerManager.OnPlayerDead += Defeat;
+        Enemies.OnEnemyKilled += economyManager.HandleEnemyKilled;
+        economyManager.OnCurrencyDropped += wallet.Add;
         Enemies.OnAllEnemiesDefeated += Victory;
         if (player.IsDead)
         {
@@ -125,6 +139,8 @@ public sealed class BattleManager : IDisposable
     {
         IsBattleOver = true;
         playerManager.OnPlayerDead -= Defeat;
+        Enemies.OnEnemyKilled -= economyManager.HandleEnemyKilled;
+        economyManager.OnCurrencyDropped -= wallet.Add;
         Enemies.OnAllEnemiesDefeated -= Victory;
         lifetime.Cancel();
     }

@@ -23,4 +23,9 @@ public sealed class CurrencyDropStat : StatBase
         CurrencyMin = Mathf.Max(0, currencyMin);
         CurrencyMax = Mathf.Max(CurrencyMin, currencyMax);
     }
+
+    public CurrencyDropContext CreateDropContext()
+    {
+        return new CurrencyDropContext(CurrencyMin, CurrencyMax);
+    }
 }

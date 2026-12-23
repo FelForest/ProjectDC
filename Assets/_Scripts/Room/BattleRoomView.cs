@@ -52,7 +52,11 @@ public sealed class BattleRoomView : RoomObject
         }
 
         room = battleRoom;
-        var battle = new BattleManager(playerManager, cartridgeBelt, enemyCreator);
+        var battle = new BattleManager(
+            playerManager,
+            cartridgeBelt,
+            enemyCreator,
+            room.Info.Seed);
         CurrentBattle = battle;
         battle.Turns.OnTurnChanged += ShowTurn;
         battle.OnVictory += Victory;

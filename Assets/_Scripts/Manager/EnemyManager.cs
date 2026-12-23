@@ -14,6 +14,7 @@ public sealed class EnemyManager : IDisposable
     private System.Random random;
     private int nextGroupIndex;
 
+    public event Action<Enemy> OnEnemyKilled;
     public event Action OnAllEnemiesDefeated;
     public int Count => living.Count;
     public bool HasPendingGroups => wave != null && nextGroupIndex < wave.Groups.Count;
@@ -65,6 +66,8 @@ public sealed class EnemyManager : IDisposable
             return;
         }
         enemy.OnDeath -= ReportDeath;
+        OnEnemyKilled?.Invoke(enemy);
+
         if (IsAllDefeated)
         {
             OnAllEnemiesDefeated?.Invoke();

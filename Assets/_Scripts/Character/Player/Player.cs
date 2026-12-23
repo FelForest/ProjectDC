@@ -4,7 +4,10 @@ public sealed class Player
 {
     public PlayerData Data { get; }
     public StatContainer Stat { get; }
+
     public BattlePile Pile { get; } = new();
+    public Wallet Wallet { get; } = new();
+
     public bool IsDead => Stat.GetStat<HealthStat>().IsDead;
 
     public Player(PlayerData data)
