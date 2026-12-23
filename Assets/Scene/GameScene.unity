@@ -164,6 +164,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::UIManager
   currencyView: {fileID: 1723085991}
+  playerHealthView: {fileID: 677566242}
 --- !u!1 &21508968
 GameObject:
   m_ObjectHideFlags: 0
@@ -4123,7 +4124,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3c49ed902b3232943a5c2fe2314a5e14, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  healthUI: {fileID: 677566242}
+  healthUI: {fileID: 0}
   bulletPosition: {fileID: 1241276735}
   cylinder: {fileID: 574214055}
 --- !u!70 &688981278

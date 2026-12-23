@@ -5,8 +5,10 @@ public sealed class UIManager : Singleton<UIManager>
 {
     [Header("Player UI")]
     [SerializeField] private CurrencyView currencyView;
+    [SerializeField] private HPPlayerUI playerHealthView;
 
     private CurrencyViewModel currencyViewModel;
+    private PlayerHealthViewModel playerHealthViewModel;
 
     public override void Setup()
     {
@@ -17,17 +19,6 @@ public sealed class UIManager : Singleton<UIManager>
             return;
         }
 
-        SetupCurrencyView();
-    }
-
-    private void SetupCurrencyView()
-    {
-        if (currencyView == null)
-        {
-            throw new InvalidOperationException(
-                "CurrencyView가 연결되지 않았습니다.");
-        }
-
         var playerManager = PlayerManager.Instance;
 
         if (playerManager == null || playerManager.Player == null)
@@ -36,34 +27,67 @@ public sealed class UIManager : Singleton<UIManager>
                 "UIManager보다 PlayerManager가 먼저 초기화되어야 합니다.");
         }
 
-        var wallet = playerManager.Player.Wallet;
-        currencyViewModel = new CurrencyViewModel(wallet);
+        var player = playerManager.Player;
 
         try
         {
-            currencyView.Setup(currencyViewModel);
+            SetupCurrencyView(player);
+            SetupPlayerHealthView(player);
         }
         catch
         {
-            currencyViewModel.Dispose();
-            currencyViewModel = null;
+            ClearViews();
             throw;
         }
     }
 
-    private void OnDestroy()
+    private void SetupCurrencyView(Player player)
     {
-        if (currencyViewModel == null)
+        if (currencyView == null)
         {
-            return;
+            throw new InvalidOperationException(
+                "CurrencyView가 연결되지 않았습니다.");
         }
 
+        currencyViewModel = new CurrencyViewModel(player.Wallet);
+        currencyView.Setup(currencyViewModel);
+    }
+
+    private void SetupPlayerHealthView(Player player)
+    {
+        if (playerHealthView == null)
+        {
+            throw new InvalidOperationException(
+                "HPPlayerUI가 연결되지 않았습니다.");
+        }
+
+        var health = player.Stat.GetStat<HealthStat>();
+
+        playerHealthViewModel = new PlayerHealthViewModel(health);
+        playerHealthView.Setup(playerHealthViewModel);
+    }
+
+    private void ClearViews()
+    {
         if (currencyView != null)
         {
             currencyView.Clear();
         }
 
-        currencyViewModel.Dispose();
+        if (playerHealthView != null)
+        {
+            playerHealthView.Clear();
+        }
+
+        currencyViewModel?.Dispose();
         currencyViewModel = null;
+
+        playerHealthViewModel?.Dispose();
+        playerHealthViewModel = null;
+    }
+
+    private void OnDestroy()
+    {
+        ClearViews();
     }
 }
