@@ -10,6 +10,17 @@ public static class Constants
         public const string Language = "Language";
     }
 
+    public static class Save
+    {
+        public const int Version = 1;
+
+        public const string Folder = "Save";
+
+        public const string CurrentRun = "CurrentRun.json";
+        public const string Profile = "Profile.json";
+        public const string RunHistory = "RunHistory.json";
+    }
+
     public static class Scene
     {
         public const string Title = "TitleScene";
