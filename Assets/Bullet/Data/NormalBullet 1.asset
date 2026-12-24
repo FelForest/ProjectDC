@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 85f60903a9ef16c42b89495d7d05d5d2, type: 3}
   m_Name: NormalBullet 1
   m_EditorClassIdentifier: 
+  <Id>k__BackingField: 102
   <Name>k__BackingField: 'Normal Bullet 1 '
   <Description>k__BackingField: It is basic bullet 1.
   <Image>k__BackingField: {fileID: 0}

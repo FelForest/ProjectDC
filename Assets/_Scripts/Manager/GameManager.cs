@@ -5,6 +5,9 @@ public class GameManager : Singleton<GameManager>
     [SerializeField] private SaveManager saveManager;
     [SerializeField] private SettingManager settingManager;
 
+    [field: SerializeField]
+    public GameDatabase Database { get; private set; }
+
     // 전체적이 그 뭐냐 게임의 시작점이라고 하는게 맞겠지
     // 여기에서 실행에 필요한 세팅을 순서대로 작성하도록 하기
     // 각 신 마다 필요로 하는 그 뭐냐 매니저들이 다르니 그걸로 하는 방식으로 하기
@@ -41,6 +44,9 @@ public class GameManager : Singleton<GameManager>
         settingManager.Setup(saveManager.LoadSettings());
 
         // Sound
+
+        Database.Setup();
+
         // UI
         // Pool -> 그 뭐냐 사운드 오디쪽 생각하면 넣는게 맞는데.. 그냥 매니저에서 풀 해버리면 되는거 아닐까 라는 생각함
     }

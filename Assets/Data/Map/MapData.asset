@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 313e1680fa647f443896dcc847904038, type: 3}
   m_Name: MapData
   m_EditorClassIdentifier: 
+  <Id>k__BackingField: 301
   difficultyBudgets:
   - Difficulty: 0
     FloorBudgets: 64000000780000008c000000a0000000b4000000c8000000dc000000f00000000401000018010000

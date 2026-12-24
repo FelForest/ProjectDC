@@ -4,7 +4,7 @@ using UnityEngine;
 using Effects;
 using Module;
 
-[CreateAssetMenu(fileName = "BulletData", menuName = "Bullet/Data")]
+[CreateAssetMenu(fileName = "BulletData", menuName = "GameData/Bullet")]
 
 public class BulletData : ItemData
 {

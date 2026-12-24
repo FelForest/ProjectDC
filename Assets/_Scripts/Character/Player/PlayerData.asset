@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e0c937b84f712184db4436a219dfa033, type: 3}
   m_Name: PlayerData
   m_EditorClassIdentifier: 
+  <Id>k__BackingField: 1
   <CharacterData>k__BackingField: {fileID: 11400000, guid: f82481f5665a6474199736612db0ef43, type: 2}
   <BulletSet>k__BackingField: {fileID: 11400000, guid: e240a143e9b1495088cb437154fc2860, type: 2}
   <Prefab>k__BackingField: {fileID: 0}

@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1184d92f17082ba4dbe7781d82e7f222, type: 3}
   m_Name: AttackModule 1
   m_EditorClassIdentifier: 
+  <Id>k__BackingField: 202
   <Name>k__BackingField: AttackModule
   <Description>k__BackingField: Take 4 Damage to Target
   <Image>k__BackingField: {fileID: 21300000, guid: 4e65653923a67514d98be1d3cb1a8368, type: 3}

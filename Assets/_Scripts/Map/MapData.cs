@@ -19,8 +19,8 @@ public class DifficultyBudget
     [Min(0)] public int BossBudget;
 }
 
-[CreateAssetMenu(fileName = "MapData", menuName = "Data/MapData")]
-public class MapData : ScriptableObject
+[CreateAssetMenu(fileName = "MapData", menuName = "GameData/Map")]
+public class MapData : GameData
 {
     [Header("난이도별 예산")]
     [SerializeField]

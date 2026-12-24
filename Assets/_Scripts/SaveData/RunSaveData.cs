@@ -19,7 +19,7 @@ public sealed class RunSaveData
 
     // Map
     public int Seed;
-    public int MapId;
+    public uint MapId;
     public Difficulty Difficulty;
     public int CurrentRoomId;
     public List<int> VisitedRooms = new();
@@ -28,5 +28,5 @@ public sealed class RunSaveData
     public PlayerSaveData Player = new();
 
     // Reward
-    public List<int> RewardModuleIds = new();
+    public List<uint> RewardModuleIds = new();
 }

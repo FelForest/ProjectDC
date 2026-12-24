@@ -29,21 +29,34 @@ public class Bullet : Item
     
     private readonly BulletData _data;
 
-    public Bullet(BulletData bulletData) : base(bulletData)
+    public Bullet(BulletData bulletData)
+        : this(bulletData, bulletData.Modules)
     {
+    }
+
+    public Bullet(BulletData bulletData, ModuleData[] modules)
+        : base(bulletData)
+    {
+        if (modules.Length > bulletData.ModuleSlotCount)
+        {
+            throw new ArgumentException("모듈 슬롯 수를 초과했습니다.", nameof(modules));
+        }
+
         _data = bulletData;
         BulletTier = bulletData.Tier;
         BulletGrade = bulletData.Grade;
         Effects = new List<Effect>();
         Stat = ScriptableObject.CreateInstance<BulletStat>();
-        
 
         _modules = new ModuleBase[bulletData.ModuleSlotCount];
         Modules = Array.AsReadOnly(_modules);
 
-        for (int i = 0; i < bulletData.Modules.Length; i++)
+        for (int i = 0; i < modules.Length; i++)
         {
-            SetModule(i, new ModuleBase(bulletData.Modules[i]));
+            if (modules[i] != null)
+            {
+                _modules[i] = new ModuleBase(modules[i]);
+            }
         }
 
         Rebuild();

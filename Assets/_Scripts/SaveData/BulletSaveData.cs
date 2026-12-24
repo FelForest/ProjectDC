@@ -3,7 +3,7 @@ using System;
 [Serializable]
 public sealed class BulletSaveData
 {
-    public int BulletId;
+    public uint BulletId;
 
-    public int[] ModuleIds = Array.Empty<int>();
+    public uint[] ModuleIds = Array.Empty<uint>();
 }

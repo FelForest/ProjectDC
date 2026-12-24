@@ -4,7 +4,7 @@ using SerializeReferenceEditor;
 using UnityEngine;
 using UnityEngine.Serialization;
 
-[CreateAssetMenu(fileName = "ModuleData", menuName = "Data/Module")]
+[CreateAssetMenu(fileName = "ModuleData", menuName = "GameData/Module")]
 [System.Serializable]
 public class ModuleData : ItemData
 {
