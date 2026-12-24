@@ -515,6 +515,8 @@ public class MapManager : Singleton<MapManager>
     }
 }
 
+// 이거 그래프해서 탐색하는것으로 해라
+
 public sealed class MapConnection
 {
     public int FromId { get; }

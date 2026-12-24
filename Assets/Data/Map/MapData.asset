@@ -22,7 +22,7 @@ MonoBehaviour:
     BossBudget: 0
   <EliteStartFloor>k__BackingField: 5
   <RestStartFloor>k__BackingField: 5
-  <BattleWeight>k__BackingField: 60
-  <EliteWeight>k__BackingField: 20
-  <RestWeight>k__BackingField: 20
+  <BattleWeight>k__BackingField: 1
+  <EliteWeight>k__BackingField: 0
+  <RestWeight>k__BackingField: 100
   <EliteBudgetMultiplier>k__BackingField: 1.5
