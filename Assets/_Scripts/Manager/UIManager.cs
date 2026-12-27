@@ -1,93 +1,41 @@
-using System;
 using UnityEngine;
 
 public sealed class UIManager : Singleton<UIManager>
 {
-    [Header("Player UI")]
-    [SerializeField] private CurrencyView currencyView;
-    [SerializeField] private HPPlayerUI playerHealthView;
-
-    private CurrencyViewModel currencyViewModel;
-    private PlayerHealthViewModel playerHealthViewModel;
-
     public override void Setup()
     {
         base.Setup();
 
-        if (Instance != this || currencyViewModel != null)
+        if (Instance != this)
         {
             return;
         }
 
-        var playerManager = PlayerManager.Instance;
-
-        if (playerManager == null || playerManager.Player == null)
-        {
-            throw new InvalidOperationException(
-                "UIManager보다 PlayerManager가 먼저 초기화되어야 합니다.");
-        }
-
-        var player = playerManager.Player;
-
-        try
-        {
-            SetupCurrencyView(player);
-            SetupPlayerHealthView(player);
-        }
-        catch
-        {
-            ClearViews();
-            throw;
-        }
+        SetupPopup();
+        SetupSetting();
+        SetupLoading();
+        SetupTooltip();
     }
 
-    private void SetupCurrencyView(Player player)
+    private void SetupPopup()
     {
-        if (currencyView == null)
-        {
-            throw new InvalidOperationException(
-                "CurrencyView가 연결되지 않았습니다.");
-        }
-
-        currencyViewModel = new CurrencyViewModel(player.Wallet);
-        currencyView.Setup(currencyViewModel);
+        // 팝업 관리 초기화
+        // 팝업 표시 순서 및 닫기 관리
     }
 
-    private void SetupPlayerHealthView(Player player)
+    private void SetupSetting()
     {
-        if (playerHealthView == null)
-        {
-            throw new InvalidOperationException(
-                "HPPlayerUI가 연결되지 않았습니다.");
-        }
-
-        var health = player.Stat.GetStat<HealthStat>();
-
-        playerHealthViewModel = new PlayerHealthViewModel(health);
-        playerHealthView.Setup(playerHealthViewModel);
+        // 설정창 초기화
+        // SettingManager 연결
     }
 
-    private void ClearViews()
+    private void SetupLoading()
     {
-        if (currencyView != null)
-        {
-            currencyView.Clear();
-        }
-
-        if (playerHealthView != null)
-        {
-            playerHealthView.Clear();
-        }
-
-        currencyViewModel?.Dispose();
-        currencyViewModel = null;
-
-        playerHealthViewModel?.Dispose();
-        playerHealthViewModel = null;
+        // 로딩 화면 초기화
     }
 
-    private void OnDestroy()
+    private void SetupTooltip()
     {
-        ClearViews();
+        // 툴팁 초기화
     }
 }

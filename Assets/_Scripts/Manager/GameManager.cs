@@ -4,6 +4,8 @@ public class GameManager : Singleton<GameManager>
 {
     [SerializeField] private SaveManager saveManager;
     [SerializeField] private SettingManager settingManager;
+    [SerializeField] private SoundManager soundManager;
+    [SerializeField] private UIManager uiManager;
 
     [field: SerializeField]
     public GameDatabase Database { get; private set; }
@@ -43,11 +45,12 @@ public class GameManager : Singleton<GameManager>
         saveManager.Setup();
         settingManager.Setup(saveManager.LoadSettings());
 
-        // Sound
+        soundManager.Setup();
 
         Database.Setup();
 
-        // UI
+        uiManager.Setup();
+
         // Pool -> 그 뭐냐 사운드 오디쪽 생각하면 넣는게 맞는데.. 그냥 매니저에서 풀 해버리면 되는거 아닐까 라는 생각함
     }
 
