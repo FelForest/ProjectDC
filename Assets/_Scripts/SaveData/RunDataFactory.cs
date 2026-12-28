@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using Module;
 
 public static class RunDataFactory
 {
@@ -28,6 +30,66 @@ public static class RunDataFactory
             Difficulty = difficulty,
 
             Player = CreatePlayerData(playerData)
+        };
+    }
+
+    public static RunSaveData CreateSnapshot(
+        RunSaveData current,
+        Player player,
+        IReadOnlyList<ModuleBase> modules,
+        MapManager mapManager,
+        SavePoint savePoint,
+        IReadOnlyList<uint> rewardModuleIds = null,
+        uint rewardBulletId = GameData.NoneId,
+        int rewardBulletPrice = 0)
+    {
+        if (current == null)
+        {
+            throw new ArgumentNullException(nameof(current));
+        }
+
+        bool isReward = savePoint == SavePoint.Reward;
+
+        bool hasBulletReward =
+            rewardBulletId != GameData.NoneId &&
+            rewardBulletPrice > 0;
+
+        bool hasModuleReward =
+            rewardModuleIds != null &&
+            rewardModuleIds.Count > 0;
+
+        if (isReward && !hasBulletReward && !hasModuleReward)
+        {
+            throw new InvalidOperationException(
+                "보상 저장에 필요한 데이터가 없습니다.");
+        }
+
+        return new RunSaveData
+        {
+            SaveVersion = current.SaveVersion,
+            RunId = current.RunId,
+            Revision = current.Revision + 1,
+            SavePoint = savePoint,
+
+            Seed = current.Seed,
+            MapId = current.MapId,
+            Difficulty = current.Difficulty,
+            CurrentRoomId = mapManager.CurrentRoomId,
+            VisitedRooms = new List<int>(mapManager.VisitedRooms),
+
+            Player = CreatePlayerData(player, modules),
+
+            RewardBulletId = isReward && hasBulletReward
+                ? rewardBulletId
+                : GameData.NoneId,
+
+            RewardBulletPrice = isReward && hasBulletReward
+                ? rewardBulletPrice
+                : 0,
+
+            RewardModuleIds = isReward && hasModuleReward
+                ? new List<uint>(rewardModuleIds)
+                : new List<uint>()
         };
     }
 
@@ -63,6 +125,32 @@ public static class RunDataFactory
         return data;
     }
 
+    private static PlayerSaveData CreatePlayerData(
+        Player player,
+        IReadOnlyList<ModuleBase> modules)
+    {
+        HealthStat health = player.Stat.GetStat<HealthStat>();
+
+        PlayerSaveData data = new PlayerSaveData
+        {
+            PlayerId = player.Data.Id,
+            CurrentHealth = health.CurrentHealth,
+            Currency = player.Wallet.Currency
+        };
+
+        foreach (Bullet bullet in player.Pile.PlayerPile)
+        {
+            data.Bullets.Add(CreateBulletData(bullet));
+        }
+
+        foreach (ModuleBase module in modules)
+        {
+            data.InventoryModuleIds.Add(module.DataId);
+        }
+
+        return data;
+    }
+
     private static BulletSaveData CreateBulletData(BulletData bulletData)
     {
         if (bulletData == null)
@@ -91,6 +179,27 @@ public static class RunDataFactory
         return new BulletSaveData
         {
             BulletId = bulletData.Id,
+            ModuleIds = moduleIds
+        };
+    }
+
+    private static BulletSaveData CreateBulletData(Bullet bullet)
+    {
+        uint[] moduleIds = new uint[bullet.Modules.Count];
+
+        for (int i = 0; i < bullet.Modules.Count; i++)
+        {
+            ModuleBase module = bullet.Modules[i];
+
+            if (module != null)
+            {
+                moduleIds[i] = module.DataId;
+            }
+        }
+
+        return new BulletSaveData
+        {
+            BulletId = bullet.DataId,
             ModuleIds = moduleIds
         };
     }

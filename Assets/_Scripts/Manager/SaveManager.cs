@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Threading;
 using Cysharp.Threading.Tasks;
+using Newtonsoft.Json;
 using UnityEngine;
 
 public class SaveManager : Singleton<SaveManager>
@@ -103,7 +104,11 @@ public class SaveManager : Singleton<SaveManager>
             && data.Player.Currency >= 0
             && data.Player.Bullets != null
             && data.Player.InventoryModuleIds != null
-            && data.RewardModuleIds != null;
+            && data.RewardModuleIds != null
+            && (data.SavePoint != SavePoint.Reward
+                || (data.RewardBulletId != GameData.NoneId
+                    && data.RewardBulletPrice > 0)
+                || data.RewardModuleIds.Count > 0);
     }
 
     #endregion
@@ -125,7 +130,8 @@ public class SaveManager : Singleton<SaveManager>
             string path = Path.Combine(savePath, fileName);
             string tempPath = path + ".tmp";
 
-            string json = JsonUtility.ToJson(data, true);
+            string json = JsonConvert.SerializeObject(
+                data, Formatting.Indented);
 
             File.WriteAllText(tempPath, json);
 
@@ -172,7 +178,7 @@ public class SaveManager : Singleton<SaveManager>
                 return null;
             }
 
-            return JsonUtility.FromJson<T>(json);
+            return JsonConvert.DeserializeObject<T>(json);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {

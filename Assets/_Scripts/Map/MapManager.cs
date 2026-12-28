@@ -28,6 +28,8 @@ public class MapManager : Singleton<MapManager>
     public int CurrentRoomId => currentRoomId;
     public MapLayout CurrentMap { get; private set; }
     public event Action<MapLayout> OnMapGenerated;
+    public event Action OnBattleEntered;
+    public event Action OnMapProgressUpdated;
 
     public void Setup(RunSaveData runData, GameDatabase database)
     {
@@ -46,11 +48,7 @@ public class MapManager : Singleton<MapManager>
         mapData = database.GetRequiredData<MapData>(runData.MapId);
 
         GenerateMap(runData.Seed, runData.Difficulty);
-
-        if (runData.SavePoint == SavePoint.Map)
-        {
-            RestoreProgress(runData);
-        }
+        RestoreProgress(runData);
     }
 
     private void OnEnable()
@@ -120,8 +118,39 @@ public class MapManager : Singleton<MapManager>
 
         currentRoomId = visitedRooms[^1];
 
-        PrepareNextRooms(currentRoomId);
-        RefreshMap();
+        if (runData.SavePoint == SavePoint.Map)
+        {
+            PrepareNextRooms(currentRoomId);
+            RefreshMap();
+        }
+    }
+
+    public void RestoreRoom(int roomId, bool restoreReward = false)
+    {
+        if (CurrentMap == null || roomManager == null || mapRoot == null)
+        {
+            throw new InvalidOperationException("방 복원에 필요한 맵 설정이 없습니다.");
+        }
+
+        if (!CurrentMap.TryGetRoomInfo(roomId, out var info))
+        {
+            throw new InvalidOperationException($"복원할 방이 없습니다. ID {roomId}");
+        }
+
+        if (!CanEnterRoom(roomId))
+        {
+            throw new InvalidOperationException(
+                $"저장된 경로에서 입장할 수 없는 방입니다. ID {roomId}");
+        }
+
+        if (!roomManager.TryRestoreBattleRoom(info, restoreReward))
+        {
+            throw new InvalidOperationException($"전투방 복원에 실패했습니다. ID {roomId}");
+        }
+
+        currentRoomId = roomId;
+        PrepareNextRooms(roomId);
+        CloseMap();
     }
 
     private void RecordVisit(int roomId)
@@ -230,6 +259,11 @@ public class MapManager : Singleton<MapManager>
         {
             currentRoomId = roomId;
             CloseMap();
+
+            if (roomManager.CurrentRoom is BattleRoom)
+            {
+                OnBattleEntered?.Invoke();
+            }
         }
     }
 
@@ -246,6 +280,8 @@ public class MapManager : Singleton<MapManager>
         roomManager.ExitRoom();
         OpenMap();
         RefreshMap();
+
+        OnMapProgressUpdated?.Invoke();
     }
 
     private void OpenMap()

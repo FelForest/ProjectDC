@@ -28,5 +28,8 @@ public sealed class RunSaveData
     public PlayerSaveData Player = new();
 
     // Reward
+    public uint RewardBulletId;
+    public int RewardBulletPrice;
+
     public List<uint> RewardModuleIds = new();
 }

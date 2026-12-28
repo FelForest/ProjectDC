@@ -134,7 +134,37 @@ public class RoomManager : MonoBehaviour
         return true;
     }
 
-    private bool TryEnterRoom(RoomBase room)
+    public bool TryRestoreBattleRoom(
+        RoomInfo info,
+        bool restoreReward = false)
+    {
+        if (CurrentRoom != null)
+        {
+            return false;
+        }
+
+        if (!factory.TryCreate(info, out var room))
+        {
+            return false;
+        }
+
+        if (room is not BattleRoom battleRoom)
+        {
+            return false;
+        }
+
+        if (!TryEnterRoom(battleRoom, restoreReward))
+        {
+            return false;
+        }
+
+        ClearPreparedRooms();
+        return true;
+    }
+
+    private bool TryEnterRoom(
+        RoomBase room,
+        bool restoreReward = false)
     {
         if (room == null || CurrentRoom != null)
         {
@@ -156,7 +186,16 @@ public class RoomManager : MonoBehaviour
         try
         {
             currentRoomObject.Setup(room);
-            room.Enter();
+
+            if (restoreReward)
+            {
+                battleView.RestoreReward();
+            }
+            else
+            {
+                room.Enter();
+            }
+
             return true;
         }
         catch

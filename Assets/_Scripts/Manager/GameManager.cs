@@ -125,14 +125,24 @@ public class GameManager : Singleton<GameManager>
             return;
         }
 
-        if (!saveManager.SaveRun(data))
+        if (!SaveRun(data))
         {
             return;
         }
 
+        LoadSceneAsync(Constants.Scene.Game).Forget();
+    }
+
+    public bool SaveRun(RunSaveData data)
+    {
+        if (!saveManager.SaveRun(data))
+        {
+            return false;
+        }
+
         RunData = data;
 
-        LoadSceneAsync(Constants.Scene.Game).Forget();
+        return true;
     }
 
     public void ContinueGame()

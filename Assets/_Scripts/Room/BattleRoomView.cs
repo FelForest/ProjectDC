@@ -92,24 +92,46 @@ public sealed class BattleRoomView : RoomObject
         rewards.SetReward();
     }
 
+    public void RestoreReward()
+    {
+        if (Room is not BattleRoom battleRoom)
+        {
+            throw new InvalidOperationException(
+                "복원할 전투방이 없습니다.");
+        }
+
+        if (rewards == null || rewards != RewardSystem.Instance)
+        {
+            throw new InvalidOperationException(
+                "RewardSystem 연결을 확인해야 합니다.");
+        }
+
+        room = battleRoom;
+        room.RestoreReward();
+
+        rewards.OnRewardFinished += room.HandleRewardFinished;
+    }
+
     private void Close()
     {
         var battle = CurrentBattle;
-        if (battle == null)
+        if (battle != null)
         {
-            return;
+            CurrentBattle = null;
+            battle.Turns.OnTurnChanged -= ShowTurn;
+            battle.OnVictory -= Victory;
+            battle.OnDefeat -= room.HandleDefeat;
         }
-        CurrentBattle = null;
-        battle.Turns.OnTurnChanged -= ShowTurn;
-        battle.OnVictory -= Victory;
-        battle.OnDefeat -= room.HandleDefeat;
-        if (rewards != null)
+
+        if (rewards != null && room != null)
         {
             rewards.OnRewardFinished -= room.HandleRewardFinished;
             rewards.Hide();
         }
+
         room = null;
-        battle.Dispose();
+        battle?.Dispose();
+
         if (turnText != null)
         {
             turnText.text = string.Empty;

@@ -41,6 +41,17 @@ public class BattleRoom : RoomBase
         }
     }
 
+    public void RestoreReward()
+    {
+        if (_phase != Phase.Inactive)
+        {
+            throw new InvalidOperationException(
+                "이미 진행 중인 전투방입니다.");
+        }
+
+        _phase = Phase.AwaitingReward;
+    }
+
     public void HandleDefeat()
     {
         if (_phase == Phase.Fighting)
