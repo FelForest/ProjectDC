@@ -14,6 +14,8 @@ public class GameManager : Singleton<GameManager>
     [field: SerializeField]
     public GameDatabase Database { get; private set; }
 
+    public RunSaveData RunData { get; private set; }
+
     private bool isInitialized;
     private CancellationTokenSource sceneSetupCts;
 
@@ -33,11 +35,19 @@ public class GameManager : Singleton<GameManager>
             return;
         }
 
+        bool isBootstrapScene =
+            gameObject.scene.name == Constants.Scene.Bootstrap;
+
         DontDestroyOnLoad(gameObject);
 
         InitializeGame();
 
         isInitialized = true;
+
+        if (isBootstrapScene)
+        {
+            BootstrapAsync(destroyCancellationToken).Forget();
+        }
     }
 
     private void InitializeGame()
@@ -47,6 +57,49 @@ public class GameManager : Singleton<GameManager>
         soundManager.Setup();
         Database.Setup();
         uiManager.Setup();
+    }
+
+    private async UniTask BootstrapAsync(CancellationToken token)
+    {
+        try
+        {
+            await UniTask.NextFrame(token);
+
+            AsyncOperation titleLoad = SceneManager.LoadSceneAsync(
+                Constants.Scene.Title,
+                LoadSceneMode.Single);
+
+            if (titleLoad == null)
+            {
+                throw new InvalidOperationException(
+                    "TitleScene 로드를 시작하지 못했습니다.");
+            }
+
+            titleLoad.allowSceneActivation = false;
+
+            try
+            {
+                RunSaveData data = await saveManager.LoadRunAsync(token);
+
+                token.ThrowIfCancellationRequested();
+
+                RunData = data;
+            }
+            finally
+            {
+                titleLoad.allowSceneActivation = true;
+            }
+
+            await titleLoad;
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            // 게임 종료에 따른 초기화 취소
+        }
+        catch (Exception e)
+        {
+            Debug.LogException(e);
+        }
     }
 
     #endregion

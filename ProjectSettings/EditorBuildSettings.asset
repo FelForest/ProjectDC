@@ -8,6 +8,18 @@ EditorBuildSettings:
   - enabled: 0
     path: Assets/OutdoorsScene.unity
     guid: 8124e5870f4fd4c779e7a5f994e84ad1
+  - enabled: 1
+    path: Assets/Scene/BootstrapScene.unity
+    guid: eb54ec282d106f149a41bf74555644f6
+  - enabled: 1
+    path: Assets/Scene/TitleScene.unity
+    guid: 28c2dab9f9cfe6844add6cb6b2150101
+  - enabled: 1
+    path: Assets/Scene/SaloonScene.unity
+    guid: 142ffe63969fa954095889fc2f3c9106
+  - enabled: 1
+    path: Assets/Scene/GameScene.unity
+    guid: 0ce555f8c8b27e1499ef5692efc243ec
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 35845fe01580c41289b024647b1d1c53, type: 3}
   m_UseUCBPForAssetBundles: 0

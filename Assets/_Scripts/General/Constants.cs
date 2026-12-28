@@ -23,6 +23,7 @@ public static class Constants
 
     public static class Scene
     {
+        public const string Bootstrap = "BootstrapScene";
         public const string Title = "TitleScene";
         public const string Saloon = "SaloonScene";
         public const string Game = "GameScene";

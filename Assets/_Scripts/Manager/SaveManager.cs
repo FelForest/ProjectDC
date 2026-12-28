@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 public class SaveManager : Singleton<SaveManager>
@@ -61,21 +63,26 @@ public class SaveManager : Singleton<SaveManager>
         return Save(Constants.Save.CurrentRun, data);
     }
 
-    public bool TryLoadRun(out RunSaveData data)
+    public async UniTask<RunSaveData> LoadRunAsync(
+        CancellationToken token)
     {
-        if (!TryLoad(Constants.Save.CurrentRun, out data))
+        RunSaveData data = await LoadAsync<RunSaveData>(
+            Constants.Save.CurrentRun, token);
+
+        if (data == null)
         {
-            return false;
+            return null;
         }
 
         if (!IsValidRun(data))
         {
-            Debug.LogError("모험 데이터가 손상되었거나 버전이 일치하지 않습니다.");
-            data = null;
-            return false;
+            Debug.LogError(
+                "모험 데이터가 손상되었거나 버전이 일치하지 않습니다.");
+
+            return null;
         }
 
-        return true;
+        return data;
     }
 
     public bool DeleteRun()
@@ -140,35 +147,41 @@ public class SaveManager : Singleton<SaveManager>
         }
     }
 
-    private bool TryLoad<T>(string fileName, out T data) where T : class
+    private async UniTask<T> LoadAsync<T>(
+        string fileName,
+        CancellationToken token) where T : class
     {
-        data = null;
-
         try
         {
+            token.ThrowIfCancellationRequested();
+
             string path = Path.Combine(savePath, fileName);
 
             if (!File.Exists(path))
             {
-                return false;
+                return null;
             }
 
-            string json = File.ReadAllText(path);
+            string json = await File.ReadAllTextAsync(path, token);
+
+            token.ThrowIfCancellationRequested();
 
             if (string.IsNullOrWhiteSpace(json))
             {
                 Debug.LogError($"JSON 파일이 비어 있습니다. {fileName}");
-                return false;
+                return null;
             }
 
-            data = JsonUtility.FromJson<T>(json);
-
-            return data != null;
+            return JsonUtility.FromJson<T>(json);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            throw;
         }
         catch (Exception e)
         {
             Debug.LogError($"JSON 불러오기 실패. {fileName}\n{e}");
-            return false;
+            return null;
         }
     }
 
