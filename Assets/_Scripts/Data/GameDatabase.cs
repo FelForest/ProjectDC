@@ -37,6 +37,19 @@ public sealed class GameDatabase : ScriptableObject
         dataDictionary = dictionary;
     }
 
+    public T GetRequiredData<T>(uint id) where T : GameData
+    {
+        T data = GetData<T>(id);
+
+        if (data == null)
+        {
+            throw new InvalidOperationException(
+                $"{typeof(T).Name} 데이터를 복원할 수 없습니다. ID {id}");
+        }
+
+        return data;
+    }
+
     public T GetData<T>(uint id) where T : GameData
     {
         if (id == GameData.NoneId)

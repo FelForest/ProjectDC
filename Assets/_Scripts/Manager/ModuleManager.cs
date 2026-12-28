@@ -1,24 +1,27 @@
 using System.Collections.Generic;
 using Module;
-using UnityEngine;
 
 public class ModuleManager : Singleton<ModuleManager>
 {
-    [SerializeField] private ModuleData[] moduleData;
     public List<ModuleBase> Modules { get; private set; }
-    
-    public override void Setup()
+
+    public void Setup(
+        IReadOnlyList<uint> moduleIds,
+        GameDatabase database)
     {
         base.Setup();
-        CreateModules();
-    }
 
-    void CreateModules()
-    {
-        Modules = new List<ModuleBase>();
-        
-        foreach (ModuleData data in moduleData)
+        if (Instance != this)
         {
+            return;
+        }
+
+        Modules = new List<ModuleBase>(moduleIds.Count);
+
+        foreach (uint id in moduleIds)
+        {
+            ModuleData data = database.GetRequiredData<ModuleData>(id);
+
             Modules.Add(new ModuleBase(data));
         }
     }

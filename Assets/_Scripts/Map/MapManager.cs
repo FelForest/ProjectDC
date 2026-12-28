@@ -15,10 +15,6 @@ public class MapManager : Singleton<MapManager>
     [SerializeField] private Difficulty previewDifficulty = Difficulty.Normal;
     [SerializeField] private Vector2 previewSpacing = new Vector2(2f, 1.5f);
 
-    [Header("게임 시작 설정")]
-    [SerializeField] private bool generateMapOnStart;
-    [SerializeField] private Difficulty difficulty = Difficulty.Normal;
-
     [Header("방 진행 관리")]
     [SerializeField] private RoomManager roomManager;
     [SerializeField] private MapView mapView;
@@ -33,15 +29,28 @@ public class MapManager : Singleton<MapManager>
     public MapLayout CurrentMap { get; private set; }
     public event Action<MapLayout> OnMapGenerated;
 
-    private void Start()
+    public void Setup(RunSaveData runData, GameDatabase database)
     {
-        if (!generateMapOnStart)
+        base.Setup();
+
+        if (Instance != this)
         {
             return;
         }
 
-        int seed = new System.Random().Next();
-        GenerateMap(seed, difficulty);
+        if (runData == null)
+        {
+            throw new ArgumentNullException(nameof(runData));
+        }
+
+        mapData = database.GetRequiredData<MapData>(runData.MapId);
+
+        GenerateMap(runData.Seed, runData.Difficulty);
+
+        if (runData.SavePoint == SavePoint.Map)
+        {
+            RestoreProgress(runData);
+        }
     }
 
     private void OnEnable()
@@ -89,6 +98,30 @@ public class MapManager : Singleton<MapManager>
         visitedRooms.Clear();
 
         OnMapGenerated?.Invoke(CurrentMap);
+    }
+
+    private void RestoreProgress(RunSaveData runData)
+    {
+        if (runData.VisitedRooms.Count == 0)
+        {
+            return;
+        }
+
+        foreach (int roomId in runData.VisitedRooms)
+        {
+            if (!CurrentMap.TryGetRoomInfo(roomId, out _))
+            {
+                throw new InvalidOperationException(
+                    $"저장된 방을 찾을 수 없습니다. ID {roomId}");
+            }
+
+            RecordVisit(roomId);
+        }
+
+        currentRoomId = visitedRooms[^1];
+
+        PrepareNextRooms(currentRoomId);
+        RefreshMap();
     }
 
     private void RecordVisit(int roomId)

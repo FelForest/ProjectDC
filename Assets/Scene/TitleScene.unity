@@ -1112,7 +1112,7 @@ MonoBehaviour:
     m_PressedTrigger: Pressed
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
-  m_Interactable: 1
+  m_Interactable: 0
   m_TargetGraphic: {fileID: 705621238}
   m_OnClick:
     m_PersistentCalls:
@@ -1184,6 +1184,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e9b294ff017a4e03afc26f97a78653ab, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TitleSceneController
+  newGameButton: {fileID: 30614657}
+  loadGameButton: {fileID: 705621237}
 --- !u!4 &717851696
 Transform:
   m_ObjectHideFlags: 0

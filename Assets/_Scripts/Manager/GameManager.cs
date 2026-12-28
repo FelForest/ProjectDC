@@ -17,6 +17,7 @@ public class GameManager : Singleton<GameManager>
     public RunSaveData RunData { get; private set; }
 
     private bool isInitialized;
+    private bool isLoadingScene;
     private CancellationTokenSource sceneSetupCts;
 
     #region Game Initialization
@@ -99,6 +100,81 @@ public class GameManager : Singleton<GameManager>
         catch (Exception e)
         {
             Debug.LogException(e);
+        }
+    }
+
+    #endregion
+
+    #region Scene Transition
+
+    public void StartNewGame()
+    {
+        LoadSceneAsync(Constants.Scene.Saloon).Forget();
+    }
+
+    public void StartRun(RunSaveData data)
+    {
+        if (isLoadingScene || sceneSetupCts != null)
+        {
+            return;
+        }
+
+        if (data == null)
+        {
+            Debug.LogError("시작할 모험 데이터가 없습니다.");
+            return;
+        }
+
+        if (!saveManager.SaveRun(data))
+        {
+            return;
+        }
+
+        RunData = data;
+
+        LoadSceneAsync(Constants.Scene.Game).Forget();
+    }
+
+    public void ContinueGame()
+    {
+        if (RunData == null)
+        {
+            return;
+        }
+
+        LoadSceneAsync(Constants.Scene.Game).Forget();
+    }
+
+    private async UniTask LoadSceneAsync(string sceneName)
+    {
+        if (isLoadingScene || sceneSetupCts != null)
+        {
+            return;
+        }
+
+        isLoadingScene = true;
+
+        try
+        {
+            AsyncOperation operation = SceneManager.LoadSceneAsync(
+                sceneName,
+                LoadSceneMode.Single);
+
+            if (operation == null)
+            {
+                throw new InvalidOperationException(
+                    $"{sceneName} 로드를 시작하지 못했습니다.");
+            }
+
+            await operation;
+        }
+        catch (Exception e)
+        {
+            Debug.LogException(e);
+        }
+        finally
+        {
+            isLoadingScene = false;
         }
     }
 

@@ -43,6 +43,16 @@ public sealed class HealthStat : StatBase
         CurrentHealth = MaxHealth;
     }
 
+    public void RestoreHealth(int currentHealth)
+    {
+        if (currentHealth <= 0 || currentHealth > MaxHealth)
+        {
+            throw new ArgumentOutOfRangeException(nameof(currentHealth));
+        }
+
+        CurrentHealth = currentHealth;
+    }
+
     public bool TakeDamage(int damage)
     {
         if (IsDead || damage <= 0)

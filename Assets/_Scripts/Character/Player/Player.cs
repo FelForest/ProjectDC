@@ -10,20 +10,28 @@ public sealed class Player
 
     public bool IsDead => Stat.GetStat<HealthStat>().IsDead;
 
-    public Player(PlayerData data)
+    public Player(PlayerData data, int currentHealth, int currency)
     {
         if (data == null)
         {
             throw new ArgumentNullException(nameof(data));
         }
 
-        if (data.CharacterData == null || data.BulletSet == null)
+        if (data.CharacterData == null)
         {
-            throw new InvalidOperationException("PlayerData에 CharacterData와 BulletSet이 필요합니다.");
+            throw new InvalidOperationException(
+                "PlayerData에 CharacterData가 필요합니다.");
+        }
+
+        if (currency < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(currency));
         }
 
         Data = data;
         Stat = new StatContainer(data.CharacterData);
-        Pile.Setup(data.BulletSet.Bullets);
+
+        Stat.GetStat<HealthStat>().RestoreHealth(currentHealth);
+        Wallet.Add(currency);
     }
 }
