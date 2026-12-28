@@ -42,11 +42,16 @@ Material:
     m_Ints: []
     m_Floats:
     - _ColorMask: 15
+    - _GridCount: 32
+    - _MinBrightness: 0
+    - _Seed: 0
     - _Stencil: 0
     - _StencilComp: 8
     - _StencilOp: 0
     - _StencilReadMask: 255
     - _StencilWriteMask: 255
+    - _Threshold: 0.98
+    - _TwinkleSpeed: 0
     - _UIMaskSoftnessX: 1
     - _UIMaskSoftnessY: 1
     m_Colors:

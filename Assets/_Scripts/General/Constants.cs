@@ -34,4 +34,11 @@ public static class Constants
         public static readonly int Attack = Animator.StringToHash("Attack");
         public static readonly int Death = Animator.StringToHash("Death");
     }
+
+    public static class UI
+    {
+        public const string Title = "UI/TitleUI";
+        public const string Saloon = "UI/SaloonUI";
+        public const string Game = "UI/GameUI";
+    }
 }
