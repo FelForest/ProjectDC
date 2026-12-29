@@ -49,6 +49,12 @@ TagManager:
   - name: Background
     uniqueID: 3801267317
     locked: 0
+  - name: Light_Ground
+    uniqueID: 3302645917
+    locked: 0
+  - name: Light_Object
+    uniqueID: 3490487619
+    locked: 0
   - name: BattleField
     uniqueID: 1424347891
     locked: 0

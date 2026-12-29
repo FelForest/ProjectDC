@@ -1,0 +1,277 @@
+fileFormatVersion: 2
+guid: e9bf43b694e231f4d8c287bd887594a6
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 494234843545722124
+    second: rocks-albedo_0
+  - first:
+      213: -5885323507946697509
+    second: rocks-albedo_1
+  - first:
+      213: 1705243284087204581
+    second: rocks-albedo_2
+  - first:
+      213: 2451563928059580282
+    second: rocks-albedo_3
+  - first:
+      213: 6068690226934890369
+    second: rocks-albedo_4
+  - first:
+      213: -3536478046526955312
+    second: rocks-albedo_5
+  - first:
+      213: -728180128259354999
+    second: rocks-albedo_6
+  - first:
+      213: 923742487481106012
+    second: rocks-albedo_7
+  - first:
+      213: 524025841078216935
+    second: rocks-albedo_8
+  - first:
+      213: 4327410014664756268
+    second: rocks-albedo_9
+  - first:
+      213: 1588148978903481477
+    second: rocks-albedo_10
+  - first:
+      213: -4709928324269887030
+    second: rocks-albedo_11
+  - first:
+      213: -4027846904031721384
+    second: rocks-albedo_12
+  - first:
+      213: 8243499288904913399
+    second: rocks-albedo_13
+  - first:
+      213: 2425645630465538832
+    second: rocks-albedo_14
+  - first:
+      213: -1068404328604811193
+    second: rocks-albedo_15
+  - first:
+      213: -3737137545788700263
+    second: rocks-albedo_16
+  - first:
+      213: 5389529405205880992
+    second: rocks-albedo_17
+  - first:
+      213: -6718373756411497236
+    second: rocks-albedo_18
+  - first:
+      213: -3008837084953685707
+    second: rocks-albedo_19
+  - first:
+      213: 6470211001079229980
+    second: rocks-albedo_20
+  - first:
+      213: -4834766373389669289
+    second: rocks-albedo_21
+  - first:
+      213: -8538290096800852567
+    second: rocks-albedo_22
+  - first:
+      213: 485588732671141715
+    second: rocks-albedo_23
+  - first:
+      213: -3745843221502793801
+    second: rocks-albedo_24
+  - first:
+      213: -26504690564949798
+    second: rocks-albedo_25
+  - first:
+      213: 1874046139923133751
+    second: rocks-albedo_26
+  - first:
+      213: -4512531147724995853
+    second: rocks-albedo_27
+  - first:
+      213: 6066110099743329155
+    second: rocks-albedo_28
+  - first:
+      213: 3800196736806699022
+    second: rocks-albedo_29
+  - first:
+      213: 1064391011039707734
+    second: rocks-albedo_30
+  - first:
+      213: -3147907405419996577
+    second: rocks-albedo_31
+  - first:
+      213: 3521808236838805926
+    second: rocks-albedo_32
+  - first:
+      213: 4356603992516144916
+    second: rocks-albedo_33
+  - first:
+      213: 6152174258010476358
+    second: rocks-albedo_34
+  - first:
+      213: 4753002075430740690
+    second: rocks-albedo_35
+  - first:
+      213: -6060993604558396100
+    second: rocks-albedo_36
+  - first:
+      213: -3572423688485854129
+    second: rocks-albedo_37
+  - first:
+      213: 5907849280448157944
+    second: rocks-albedo_38
+  - first:
+      213: 3624175656268120918
+    second: rocks-albedo_39
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: rocks-albedo_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1376
+        height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0dd92db8ffdbd600800000000000000
+      internalID: 494234843545722124
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 3fea9485fd366fe498c94f6b2090dcb4
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures:
+    - texture: {fileID: 2800000, guid: 7a99c5f10ee905844b437467efe6c33c, type: 3}
+      name: 0
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":1376.0,"y":768.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      rocks-albedo_0: 494234843545722124
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
