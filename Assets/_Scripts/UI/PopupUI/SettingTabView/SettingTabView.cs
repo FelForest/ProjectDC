@@ -6,13 +6,13 @@ public abstract class SettingTabView : MonoBehaviour
 
     public virtual void Setup()
     {
-        if (bound)
+        /*if (bound)
         {
             return;
         }
 
         bound = true;
-        Bind();
+        Bind();*/
     }
 
     public virtual void Apply()

@@ -41,7 +41,7 @@ public class GeneralTabView : SettingTabView
 
     public override void Setup()
     {
-        if (languageDropdown == null || languageCodes == null || languageCodes.Length == 0 ||
+        /*if (languageDropdown == null || languageCodes == null || languageCodes.Length == 0 ||
             languageCodes.Length != languageDropdown.options.Count)
         {
             Debug.LogError("언어 Dropdown과 옵션별 언어 코드 설정을 확인하세요.", this);
@@ -60,7 +60,7 @@ public class GeneralTabView : SettingTabView
 
         viewModel ??= new GeneralTabViewModel();
         base.Setup();
-        Refresh();
+        Refresh();*/
     }
 
     public override void Apply()

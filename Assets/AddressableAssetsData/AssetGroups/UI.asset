@@ -21,6 +21,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 33682aec291d0254e9ab780e2eb99008
+    m_Address: UI/Popup/Setting
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 84e9e0e2de0dfa44392c6777c48b3159
     m_Address: UI/Popup/Pause
     m_ReadOnly: 0

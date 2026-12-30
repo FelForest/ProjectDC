@@ -16,11 +16,11 @@ public class GraphicsTabView : SettingTabView
 
     protected override void Bind()
     {
-        throw new System.NotImplementedException();
+        
     }
 
     protected override void Unbind()
     {
-        throw new System.NotImplementedException();
+        
     }
 }

@@ -8,6 +8,7 @@ public class TitleUI : UIMain
     [Header("Buttons")]
     [SerializeField] private Button newGameButton;
     [SerializeField] private Button loadGameButton;
+    [SerializeField] private Button settingButton;
     
     // 각각에게 필요한 것들 바인딩
     public override UniTask SetupAsync(CancellationToken token)
@@ -27,6 +28,7 @@ public class TitleUI : UIMain
 
         newGameButton.onClick.AddListener(OnNewGameClicked);
         loadGameButton.onClick.AddListener(OnLoadGameClicked);
+        settingButton.onClick.AddListener(OnSettingsClicked);
     }
 
     private void UnbindButtons()
@@ -40,6 +42,11 @@ public class TitleUI : UIMain
         {
             loadGameButton.onClick.RemoveListener(OnLoadGameClicked);
         }
+
+        if (settingButton != null)
+        {
+            settingButton.onClick.RemoveListener(OnSettingsClicked);
+        }
     }
 
     private void OnNewGameClicked()
@@ -50,6 +57,12 @@ public class TitleUI : UIMain
     private void OnLoadGameClicked()
     {
         GameManager.Instance.ContinueGame();
+    }
+
+    private void OnSettingsClicked()
+    {
+        UIManager.Instance.OpenPopupAsync(
+            Constants.UI.Popup.Setting, destroyCancellationToken).Forget();
     }
 
     private void OnDestroy()

@@ -16,7 +16,7 @@ public enum SettingTabType
 public class SettingTab
 {
     public SettingTabType type;
-    public Button button;
+    public TabButton button;
     public SettingTabView view;
 
     [NonSerialized] public UnityAction onClick;
@@ -41,9 +41,9 @@ public class SettingPopup : PopupUI
         {
             tab.view.Setup();
             tab.view.Hide();
-            tab.button.interactable = true;
+            tab.button.SetSelected(false);
             tab.onClick = () => SelectTab(tab);
-            tab.button.onClick.AddListener(tab.onClick);
+            tab.button.AddListener(tab.onClick);
         }
 
         SelectTab(initialTab);
@@ -66,12 +66,12 @@ public class SettingPopup : PopupUI
         for (int i = 0; i < tabs.Length; i++)
         {
             SettingTab tab = tabs[i];
-            if (tab == null || tab.button == null || tab.view == null)
+            if (tab == null || tab.button == null || !tab.button.IsConfigured || tab.view == null)
             {
-                throw new InvalidOperationException($"설정 탭 [{i}]의 버튼 또는 View가 누락되었습니다.");
+                throw new InvalidOperationException($"설정 탭 [{i}]의 Button, LayoutElement, Icon 또는 View 연결을 확인하세요.");
             }
 
-            if (!types.Add(tab.type) || !buttons.Add(tab.button) || !views.Add(tab.view))
+            if (!types.Add(tab.type) || !buttons.Add(tab.button.TargetButton) || !views.Add(tab.view))
             {
                 throw new InvalidOperationException($"설정 탭 [{i}]의 타입, 버튼 또는 View가 중복되었습니다.");
             }
@@ -117,7 +117,7 @@ public class SettingPopup : PopupUI
 
             if (tab.button != null && tab.onClick != null)
             {
-                tab.button.onClick.RemoveListener(tab.onClick);
+                tab.button.RemoveListener(tab.onClick);
             }
 
             tab.onClick = null;
@@ -153,12 +153,12 @@ public class SettingPopup : PopupUI
         }
 
         tab.view.Show();
-        tab.button.interactable = false;
+        tab.button.SetSelected(true);
 
         if (currentTab != null)
         {
             currentTab.view.Hide();
-            currentTab.button.interactable = true;
+            currentTab.button.SetSelected(false);
         }
 
         currentTab = tab;
