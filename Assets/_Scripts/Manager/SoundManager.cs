@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Pool;
@@ -7,6 +8,8 @@ public class SoundManager : Singleton<SoundManager>
     [SerializeField] private AudioSource audioSourcePrefab;
 
     private ObjectPool<AudioSource> pool;
+    private readonly HashSet<AudioSource> activeEffects = new();
+    private float sfxVolume = 1f;
 
     public override void Setup()
     {
@@ -17,12 +20,30 @@ public class SoundManager : Singleton<SoundManager>
             return;
         }
 
+        ApplyVolume(SettingManager.Instance.Settings);
+
         pool = new ObjectPool<AudioSource>(
             createFunc: CreateAudioSource,
             actionOnGet: OnGet,
             actionOnRelease: OnRelease,
             actionOnDestroy: OnDestroySource
         );
+    }
+
+    public void ApplyVolume(SettingsData settings)
+    {
+        AudioListener.volume = settings.MasterVolume;
+        sfxVolume = settings.SFXVolume;
+
+        if (audioSourcePrefab == null)
+        {
+            return;
+        }
+
+        foreach (AudioSource source in activeEffects)
+        {
+            source.volume = audioSourcePrefab.volume * sfxVolume;
+        }
     }
 
     public void PlayOneShotSound(AudioClip clip)
@@ -62,11 +83,14 @@ public class SoundManager : Singleton<SoundManager>
 
     private void OnGet(AudioSource source)
     {
+        source.volume = audioSourcePrefab.volume * sfxVolume;
+        activeEffects.Add(source);
         source.gameObject.SetActive(true);
     }
 
     private void OnRelease(AudioSource source)
     {
+        activeEffects.Remove(source);
         source.Stop();
         source.clip = null;
 

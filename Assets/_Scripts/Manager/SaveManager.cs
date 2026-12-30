@@ -25,6 +25,15 @@ public class SaveManager : Singleton<SaveManager>
 
     #region Settings
 
+    public void SaveSettings(SettingsData data)
+    {
+        PlayerPrefs.SetFloat(Constants.Prefs.MasterVolume, data.MasterVolume);
+        PlayerPrefs.SetFloat(Constants.Prefs.BGMVolume, data.BGMVolume);
+        PlayerPrefs.SetFloat(Constants.Prefs.SFXVolume, data.SFXVolume);
+        PlayerPrefs.SetString(Constants.Prefs.Language, data.Language);
+        PlayerPrefs.Save();
+    }
+
     public SettingsData LoadSettings()
     {
         SettingsData data = SettingsData.Default;

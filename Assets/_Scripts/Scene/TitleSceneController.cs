@@ -8,9 +8,7 @@ public sealed class TitleSceneController : SceneController
     {
         token.ThrowIfCancellationRequested();
 
-        await UIManager.Instance.SetMainUIAsync<TitleUI>(
-            Constants.UI.Title,
-            token);
+        await UIManager.Instance.OpenMainUIAsync<TitleUI>(Constants.UI.Title, token);
     }
 
     public override void Enter()

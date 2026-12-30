@@ -16,7 +16,13 @@ MonoBehaviour:
   m_GUID: 7da0e90d003801842930d3bc88827afd
   m_SerializeEntries:
   - m_GUID: 1b6ee84b02e82d740a5092ebf62a65e7
-    m_Address: Assets/Prefabs/UI/Main/TitleUI.prefab
+    m_Address: UI/TitleUI
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 84e9e0e2de0dfa44392c6777c48b3159
+    m_Address: UI/Popup/Pause
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

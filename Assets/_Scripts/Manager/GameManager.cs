@@ -145,6 +145,17 @@ public class GameManager : Singleton<GameManager>
         return true;
     }
 
+    public void SaveAndExit()
+    {
+        if (isLoadingScene || sceneSetupCts != null || RunData == null)
+        {
+            return;
+        }
+
+        // 마지막으로 저장된 체크포인트를 유지한다.
+        LoadSceneAsync(Constants.Scene.Title).Forget();
+    }
+
     public void ContinueGame()
     {
         if (RunData == null)
@@ -240,6 +251,8 @@ public class GameManager : Singleton<GameManager>
 
         try
         {
+            uiManager.RegisterUICameras(controller.MainCamera);
+
             await controller.SetupAsync(token);
 
             token.ThrowIfCancellationRequested();

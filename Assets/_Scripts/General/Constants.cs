@@ -40,5 +40,19 @@ public static class Constants
         public const string Title = "UI/TitleUI";
         public const string Saloon = "UI/SaloonUI";
         public const string Game = "UI/GameUI";
+        
+        public static class Popup
+        {
+            public const string Setting = "UI/Popup/Setting";
+            public const string Inventory = "UI/Popup/Inventory";
+            public const string Map = "UI/Popup/Map";
+            public const string Pause = "UI/Popup/Pause";
+        }
+
+        public static class Tooltip
+        {
+            public const string Bullet = "UI/Tooltip/Bullet";
+            public const string Buff = "UI/Tooltip/Buff";
+        }
     }
 }

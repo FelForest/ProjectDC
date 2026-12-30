@@ -861,6 +861,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 81065a9b5c8042658328b174fe185e41, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SaloonSceneController
+  mainCamera: {fileID: 1433503320}
   playerSelectionView: {fileID: 2097211510}
   startButton: {fileID: 1283358314}
   mapData: {fileID: 11400000, guid: 519cc4c473d2b0b4997727dd85aeaaac, type: 2}

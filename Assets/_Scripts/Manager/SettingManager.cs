@@ -16,6 +16,29 @@ public class SettingManager : Singleton<SettingManager>
         Settings = ValidateSettings(data);
     }
 
+    public void SetLanguage(string language)
+    {
+        SettingsData data = Settings;
+        data.Language = language;
+        Settings = ValidateSettings(data);
+    }
+
+    public void SetVolume(float master, float bgm, float sfx)
+    {
+        SettingsData data = Settings;
+        data.MasterVolume = master;
+        data.BGMVolume = bgm;
+        data.SFXVolume = sfx;
+        Settings = ValidateSettings(data);
+
+        SoundManager.Instance.ApplyVolume(Settings);
+    }
+
+    public void SaveSettings()
+    {
+        SaveManager.Instance.SaveSettings(Settings);
+    }
+
     private SettingsData ValidateSettings(SettingsData data)
     {
         data.MasterVolume = Mathf.Clamp01(data.MasterVolume);
