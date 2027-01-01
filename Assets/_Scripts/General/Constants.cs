@@ -8,6 +8,9 @@ public static class Constants
         public const string BGMVolume = "BGMVolume";
         public const string SFXVolume = "SFXVolume";
         public const string Language = "Language";
+        public const string BattleSpeed = "BattleSpeed";
+        public const string ScreenShake = "ScreenShake";
+        public const string Vibration = "Vibration";
     }
 
     public static class Save

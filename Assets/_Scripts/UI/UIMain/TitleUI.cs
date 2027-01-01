@@ -9,6 +9,7 @@ public class TitleUI : UIMain
     [SerializeField] private Button newGameButton;
     [SerializeField] private Button loadGameButton;
     [SerializeField] private Button settingButton;
+    [SerializeField] private Button quitButton;
     
     // 각각에게 필요한 것들 바인딩
     public override UniTask SetupAsync(CancellationToken token)

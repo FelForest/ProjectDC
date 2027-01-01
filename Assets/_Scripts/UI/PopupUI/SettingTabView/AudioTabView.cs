@@ -70,7 +70,7 @@ public class AudioTabView : SettingTabView
 
     public override void Setup()
     {
-        /*if (masterVolumeSlider == null || bgmVolumeSlider == null || sfxVolumeSlider == null)
+        if (masterVolumeSlider == null || bgmVolumeSlider == null || sfxVolumeSlider == null)
         {
             Debug.LogError("마스터, BGM, SFX 볼륨 슬라이더를 모두 연결하세요.", this);
             return;
@@ -78,7 +78,7 @@ public class AudioTabView : SettingTabView
 
         viewModel ??= new AudioTabViewModel();
         base.Setup();
-        Refresh();*/
+        Refresh();
     }
 
     public override void Apply()

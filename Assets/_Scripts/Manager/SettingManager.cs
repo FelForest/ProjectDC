@@ -16,10 +16,13 @@ public class SettingManager : Singleton<SettingManager>
         Settings = ValidateSettings(data);
     }
 
-    public void SetLanguage(string language)
+    public void SetGeneral(string language, float battleSpeed, bool screenShake, bool vibration)
     {
         SettingsData data = Settings;
         data.Language = language;
+        data.BattleSpeed = battleSpeed;
+        data.ScreenShake = screenShake;
+        data.Vibration = vibration;
         Settings = ValidateSettings(data);
     }
 
@@ -48,6 +51,11 @@ public class SettingManager : Singleton<SettingManager>
         if (string.IsNullOrWhiteSpace(data.Language))
         {
             data.Language = SettingsData.Default.Language;
+        }
+
+        if (!SettingsData.BattleSpeeds.Contains(data.BattleSpeed))
+        {
+            data.BattleSpeed = SettingsData.Default.BattleSpeed;
         }
 
         return data;

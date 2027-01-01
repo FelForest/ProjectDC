@@ -8,6 +8,19 @@ public class PausePopup : PopupUI
     [SerializeField] private Button settingButton;
     [SerializeField] private Button saveExitButton;
 
+    public override void OnOpened()
+    {
+        GameManager.Instance.Pause();
+    }
+
+    public override void OnClosed()
+    {
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.Resume();
+        }
+    }
+
     protected override void Bind()
     {
         continueButton.onClick.AddListener(ClosePausePopup);

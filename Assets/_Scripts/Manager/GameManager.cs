@@ -10,6 +10,7 @@ public class GameManager : Singleton<GameManager>
     [SerializeField] private SettingManager settingManager;
     [SerializeField] private SoundManager soundManager;
     [SerializeField] private UIManager uiManager;
+    [SerializeField] private InputManager inputManager;
 
     [field: SerializeField]
     public GameDatabase Database { get; private set; }
@@ -58,6 +59,7 @@ public class GameManager : Singleton<GameManager>
         soundManager.Setup();
         Database.Setup();
         uiManager.Setup();
+        inputManager.Setup();
     }
 
     private async UniTask BootstrapAsync(CancellationToken token)
@@ -101,6 +103,42 @@ public class GameManager : Singleton<GameManager>
         {
             Debug.LogException(e);
         }
+    }
+
+    #endregion
+
+    #region Pause
+
+    public bool IsPaused { get; private set; }
+
+    private float previousTimeScale = 1f;
+
+    public void Pause()
+    {
+        if (IsPaused)
+        {
+            return;
+        }
+
+        previousTimeScale = Time.timeScale;
+        IsPaused = true;
+        Time.timeScale = 0f;
+    }
+
+    public void Resume()
+    {
+        if (!IsPaused)
+        {
+            return;
+        }
+
+        IsPaused = false;
+        Time.timeScale = previousTimeScale;
+    }
+
+    private void OnDestroy()
+    {
+        Resume();
     }
 
     #endregion
@@ -211,13 +249,29 @@ public class GameManager : Singleton<GameManager>
         }
 
         SceneManager.sceneLoaded += HandleSceneLoaded;
+        inputManager.OnBackPressed += HandleBack;
     }
 
     private void OnDisable()
     {
         SceneManager.sceneLoaded -= HandleSceneLoaded;
 
+        if (inputManager != null)
+        {
+            inputManager.OnBackPressed -= HandleBack;
+        }
+
         sceneSetupCts?.Cancel();
+    }
+
+    private void HandleBack()
+    {
+        if (isLoadingScene || sceneSetupCts != null)
+        {
+            return;
+        }
+
+        uiManager.HandleBack();
     }
 
     private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)

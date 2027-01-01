@@ -20,6 +20,14 @@ public abstract class PopupUI : UIBase
         return UniTask.CompletedTask;
     }
 
+    public virtual void OnOpened()
+    {
+    }
+
+    public virtual void OnClosed()
+    {
+    }
+
     internal void SetInteractable(bool interactable)
     {
         CanvasGroup group = GetComponent<CanvasGroup>();

@@ -31,6 +31,9 @@ public class SaveManager : Singleton<SaveManager>
         PlayerPrefs.SetFloat(Constants.Prefs.BGMVolume, data.BGMVolume);
         PlayerPrefs.SetFloat(Constants.Prefs.SFXVolume, data.SFXVolume);
         PlayerPrefs.SetString(Constants.Prefs.Language, data.Language);
+        PlayerPrefs.SetFloat(Constants.Prefs.BattleSpeed, data.BattleSpeed);
+        PlayerPrefs.SetInt(Constants.Prefs.ScreenShake, data.ScreenShake ? 1 : 0);
+        PlayerPrefs.SetInt(Constants.Prefs.Vibration, data.Vibration ? 1 : 0);
         PlayerPrefs.Save();
     }
 
@@ -49,6 +52,15 @@ public class SaveManager : Singleton<SaveManager>
 
         data.Language = PlayerPrefs.GetString(
             Constants.Prefs.Language, data.Language);
+
+        data.BattleSpeed = PlayerPrefs.GetFloat(
+            Constants.Prefs.BattleSpeed, data.BattleSpeed);
+
+        data.ScreenShake = PlayerPrefs.GetInt(
+            Constants.Prefs.ScreenShake, data.ScreenShake ? 1 : 0) != 0;
+
+        data.Vibration = PlayerPrefs.GetInt(
+            Constants.Prefs.Vibration, data.Vibration ? 1 : 0) != 0;
 
         return data;
     }

@@ -191,6 +191,22 @@ public sealed class UIManager : Singleton<UIManager>
 
             popupStack.Push((address, popup, handle));
             handle = default;
+
+            try
+            {
+                popup.OnOpened();
+            }
+            catch
+            {
+                // 열기 실패 시 스택과 이전 팝업의 입력 상태를 복구한다.
+                if (popupStack.Count > 0 && popupStack.Peek().popup == popup)
+                {
+                    CloseTopPopup();
+                }
+
+                throw;
+            }
+
             return true;
         }
         catch (OperationCanceledException)
@@ -212,6 +228,27 @@ public sealed class UIManager : Singleton<UIManager>
         }
     }
 
+    public void HandleBack()
+    {
+        if (openingPopup != null)
+        {
+            return;
+        }
+
+        if (popupStack.Count > 0)
+        {
+            ClosePopup();
+            return;
+        }
+
+        if (SceneManager.GetActiveScene().name == Constants.Scene.Game)
+        {
+            OpenPopupAsync(
+                Constants.UI.Popup.Pause,
+                destroyCancellationToken).Forget();
+        }
+    }
+
     public bool ClosePopup(PopupUI popup)
     {
         if (popupStack.Count == 0 || popupStack.Peek().popup != popup)
@@ -229,14 +266,18 @@ public sealed class UIManager : Singleton<UIManager>
             return false;
         }
 
+        CloseTopPopup();
+        return true;
+    }
+
+    private void CloseTopPopup()
+    {
         ReleaseTopPopup();
 
         if (popupStack.Count > 0)
         {
             popupStack.Peek().popup.SetInteractable(true);
         }
-
-        return true;
     }
 
     private void ReleaseTopPopup()
@@ -245,6 +286,15 @@ public sealed class UIManager : Singleton<UIManager>
 
         if (entry.popup != null)
         {
+            try
+            {
+                entry.popup.OnClosed();
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+            }
+
             entry.popup.gameObject.SetActive(false);
         }
 
