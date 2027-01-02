@@ -19,6 +19,11 @@ public class GameManager : Singleton<GameManager>
 
     private bool isInitialized;
     private bool isLoadingScene;
+    private bool isGameOver;
+    private bool recovering;
+    private string pendingNotice;
+    public RunLoadStatus LastRunLoadStatus { get; private set; }
+    public bool HasRunSave => RunData != null || saveManager.HasRunSave();
     private CancellationTokenSource sceneSetupCts;
 
     #region Game Initialization
@@ -82,11 +87,16 @@ public class GameManager : Singleton<GameManager>
 
             try
             {
-                RunSaveData data = await saveManager.LoadRunAsync(token);
+                RunLoadResult result = await saveManager.LoadRunAsync(Database, token);
 
                 token.ThrowIfCancellationRequested();
 
-                RunData = data;
+                LastRunLoadStatus = result.Status;
+                RunData = result.Data;
+                if (result.Status != RunLoadStatus.Success && result.Status != RunLoadStatus.NotFound)
+                {
+                    pendingNotice = DescribeFailure(result.Status);
+                }
             }
             finally
             {
@@ -145,6 +155,17 @@ public class GameManager : Singleton<GameManager>
 
     #region Scene Transition
 
+    public bool TryDiscardRun()
+    {
+        if (recovering || isLoadingScene || sceneSetupCts != null || !saveManager.DeleteRun())
+        {
+            return false;
+        }
+
+        RunData = null;
+        return true;
+    }
+
     public void StartNewGame()
     {
         LoadSceneAsync(Constants.Scene.Saloon).Forget();
@@ -152,7 +173,7 @@ public class GameManager : Singleton<GameManager>
 
     public void StartRun(RunSaveData data)
     {
-        if (isLoadingScene || sceneSetupCts != null)
+        if (recovering || isLoadingScene || sceneSetupCts != null || isGameOver)
         {
             return;
         }
@@ -165,6 +186,7 @@ public class GameManager : Singleton<GameManager>
 
         if (!SaveRun(data))
         {
+            NoticePopup.Show("Could not create a new save. Check file access and try again.");
             return;
         }
 
@@ -173,7 +195,12 @@ public class GameManager : Singleton<GameManager>
 
     public bool SaveRun(RunSaveData data)
     {
-        if (!saveManager.SaveRun(data))
+        if (isGameOver || recovering || isLoadingScene)
+        {
+            return false;
+        }
+
+        if (!saveManager.SaveRun(data, Database))
         {
             return false;
         }
@@ -185,18 +212,23 @@ public class GameManager : Singleton<GameManager>
 
     public void SaveAndExit()
     {
-        if (isLoadingScene || sceneSetupCts != null || RunData == null)
+        if (recovering || isLoadingScene || sceneSetupCts != null || RunData == null)
         {
             return;
         }
 
-        // 마지막으로 저장된 체크포인트를 유지한다.
+        // 자발적 퇴장에서는 마지막 체크포인트를 유지한다.
+        ReturnToTitle();
+    }
+
+    public void ReturnToTitle()
+    {
         LoadSceneAsync(Constants.Scene.Title).Forget();
     }
 
     public void ContinueGame()
     {
-        if (RunData == null)
+        if (RunData == null || isGameOver)
         {
             return;
         }
@@ -206,7 +238,7 @@ public class GameManager : Singleton<GameManager>
 
     private async UniTask LoadSceneAsync(string sceneName)
     {
-        if (isLoadingScene || sceneSetupCts != null)
+        if (recovering || isLoadingScene || sceneSetupCts != null)
         {
             return;
         }
@@ -230,6 +262,7 @@ public class GameManager : Singleton<GameManager>
         catch (Exception e)
         {
             Debug.LogException(e);
+            NoticePopup.Show("Could not open the next scene. Please try again.");
         }
         finally
         {
@@ -264,14 +297,87 @@ public class GameManager : Singleton<GameManager>
         sceneSetupCts?.Cancel();
     }
 
+    public bool EnterGameOver()
+    {
+        isGameOver = true;
+        // 삭제가 실패해도 종료된 런을 현재 세션에서 다시 열지 않는다.
+        RunData = null;
+        return TryEndRun();
+    }
+
+    public bool TryEndRun()
+    {
+        return isGameOver && saveManager.DeleteRun();
+    }
+
     private void HandleBack()
     {
-        if (isLoadingScene || sceneSetupCts != null)
+        if (recovering || isGameOver || isLoadingScene || sceneSetupCts != null)
         {
             return;
         }
 
         uiManager.HandleBack();
+    }
+
+    private static string DescribeFailure(RunLoadStatus status)
+    {
+        string cause = status switch
+        {
+            RunLoadStatus.EmptyFile => "The save file is empty.",
+            RunLoadStatus.InvalidJson => "The save file is damaged.",
+            RunLoadStatus.VersionMismatch => "This save version is not supported.",
+            RunLoadStatus.MissingGameData => "Saved game content is missing.",
+            RunLoadStatus.ModuleSlotMismatch => "Bullet slots have changed.",
+            RunLoadStatus.UnknownRoom => "The saved room no longer exists.",
+            RunLoadStatus.InvalidMapProgress => "The saved route is invalid.",
+            RunLoadStatus.UnsupportedReward => "This reward cannot be restored.",
+            RunLoadStatus.ReadFailed => "The save file could not be read.",
+            RunLoadStatus.BattleFailed => "The battle was interrupted.",
+            RunLoadStatus.SetupFailed => "The scene could not be initialized.",
+            _ => "The save data is invalid."
+        };
+        return cause + "\nThe original save has been kept.";
+    }
+
+    public void RecoverToTitle(RunLoadStatus status)
+    {
+        if (recovering || isGameOver || !isActiveAndEnabled)
+        {
+            return;
+        }
+
+        recovering = true;
+        LastRunLoadStatus = status;
+        pendingNotice = DescribeFailure(status);
+        if (status != RunLoadStatus.BattleFailed && status != RunLoadStatus.SetupFailed)
+        {
+            RunData = null;
+        }
+
+        RecoverAsync(SceneManager.GetActiveScene(), destroyCancellationToken).Forget();
+    }
+
+    private async UniTask RecoverAsync(Scene failedScene, CancellationToken token)
+    {
+        try
+        {
+            await UniTask.NextFrame(token);
+            await UniTask.WaitUntil(() => !isLoadingScene && sceneSetupCts == null, cancellationToken: token);
+        }
+        finally
+        {
+            recovering = false;
+        }
+
+        if (SceneManager.GetActiveScene() != failedScene)
+        {
+            return;
+        }
+
+        uiManager.ClearPopup();
+        Resume();
+        ReturnToTitle();
     }
 
     private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -281,12 +387,17 @@ public class GameManager : Singleton<GameManager>
             return;
         }
 
+        isGameOver = false;
         sceneSetupCts?.Cancel();
 
         SceneController controller = FindSceneController(scene);
 
         if (controller == null)
         {
+            if (scene.name == Constants.Scene.Game || scene.name == Constants.Scene.Saloon)
+            {
+                RecoverToTitle(RunLoadStatus.SetupFailed);
+            }
             return;
         }
 
@@ -295,6 +406,7 @@ public class GameManager : Singleton<GameManager>
 
     private async UniTask InitializeSceneAsync(SceneController controller)
     {
+        Scene scene = controller.gameObject.scene;
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(
             controller.destroyCancellationToken,
             destroyCancellationToken);
@@ -314,14 +426,28 @@ public class GameManager : Singleton<GameManager>
             // 추후 로딩 화면 종료 연출
 
             controller.Enter();
+            if (controller is TitleSceneController && pendingNotice != null)
+            {
+                NoticePopup.Show(pendingNotice);
+                pendingNotice = null;
+            }
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
-            // 씬 전환 또는 객체 파괴에 따른 정상 취소
+            // 새 씬이 이미 소유권을 가져갔다면 이전 초기화가 개입하지 않는다.
+            if (sceneSetupCts == cts && this != null && isActiveAndEnabled &&
+                scene.isLoaded && scene == SceneManager.GetActiveScene() && scene.name == Constants.Scene.Game)
+            {
+                RecoverToTitle(RunLoadStatus.SetupFailed);
+            }
         }
         catch (Exception e)
         {
             Debug.LogException(e);
+            if (controller is not TitleSceneController && !token.IsCancellationRequested)
+            {
+                RecoverToTitle(e is RunRestoreException error ? error.Status : RunLoadStatus.SetupFailed);
+            }
         }
         finally
         {

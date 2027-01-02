@@ -3,6 +3,7 @@ using System.IO;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
 
 public class SaveManager : Singleton<SaveManager>
@@ -74,62 +75,74 @@ public class SaveManager : Singleton<SaveManager>
         return Exists(Constants.Save.CurrentRun);
     }
 
-    public bool SaveRun(RunSaveData data)
+    public bool SaveRun(RunSaveData data, GameDatabase database)
     {
-        if (!IsValidRun(data))
-        {
-            Debug.LogError("저장할 모험 데이터가 올바르지 않습니다.");
-            return false;
-        }
-
-        return Save(Constants.Save.CurrentRun, data);
+        return RunSaveValidator.Validate(data, database) == RunLoadStatus.Success &&
+            Save(Constants.Save.CurrentRun, data);
     }
 
-    public async UniTask<RunSaveData> LoadRunAsync(
-        CancellationToken token)
+    public async UniTask<RunLoadResult> LoadRunAsync(GameDatabase database, CancellationToken token)
     {
-        RunSaveData data = await LoadAsync<RunSaveData>(
-            Constants.Save.CurrentRun, token);
-
-        if (data == null)
+        token.ThrowIfCancellationRequested();
+        try
         {
-            return null;
-        }
+            string path = Path.Combine(savePath, Constants.Save.CurrentRun);
+            string json = await File.ReadAllTextAsync(path, token);
+            token.ThrowIfCancellationRequested();
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                return new RunLoadResult(RunLoadStatus.EmptyFile);
+            }
 
-        if (!IsValidRun(data))
+            // 필드 초기값이 누락된 버전이나 슬롯을 정상 데이터로 가리지 않게 한다.
+            var root = JObject.Parse(json, new JsonLoadSettings
+            {
+                DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error
+            });
+            var version = root[nameof(RunSaveData.SaveVersion)];
+            if (version == null || version.Type != JTokenType.Integer)
+            {
+                return new RunLoadResult(RunLoadStatus.InvalidData);
+            }
+
+            if (version.ToObject<int>() != Constants.Save.Version)
+            {
+                return new RunLoadResult(RunLoadStatus.VersionMismatch);
+            }
+
+            RunSaveData data = root.ToObject<RunSaveData>();
+            return new RunLoadResult(RunSaveValidator.Validate(data, database), data);
+        }
+        catch (FileNotFoundException)
         {
-            Debug.LogError(
-                "모험 데이터가 손상되었거나 버전이 일치하지 않습니다.");
-
-            return null;
+            return new RunLoadResult(RunLoadStatus.NotFound);
         }
-
-        return data;
+        catch (DirectoryNotFoundException)
+        {
+            return new RunLoadResult(RunLoadStatus.NotFound);
+        }
+        catch (JsonSerializationException)
+        {
+            return new RunLoadResult(RunLoadStatus.InvalidData);
+        }
+        catch (JsonException)
+        {
+            return new RunLoadResult(RunLoadStatus.InvalidJson);
+        }
+        catch (Exception e) when (e is FormatException || e is OverflowException || e is ArgumentException)
+        {
+            return new RunLoadResult(RunLoadStatus.InvalidData);
+        }
+        catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+        {
+            Debug.LogWarning(e.Message);
+            return new RunLoadResult(RunLoadStatus.ReadFailed);
+        }
     }
 
     public bool DeleteRun()
     {
         return Delete(Constants.Save.CurrentRun);
-    }
-
-    private bool IsValidRun(RunSaveData data)
-    {
-        return data != null
-            && data.SaveVersion == Constants.Save.Version
-            && !string.IsNullOrWhiteSpace(data.RunId)
-            && Enum.IsDefined(typeof(SavePoint), data.SavePoint)
-            && Enum.IsDefined(typeof(Difficulty), data.Difficulty)
-            && data.VisitedRooms != null
-            && data.Player != null
-            && data.Player.CurrentHealth > 0
-            && data.Player.Currency >= 0
-            && data.Player.Bullets != null
-            && data.Player.InventoryModuleIds != null
-            && data.RewardModuleIds != null
-            && (data.SavePoint != SavePoint.Reward
-                || (data.RewardBulletId != GameData.NoneId
-                    && data.RewardBulletPrice > 0)
-                || data.RewardModuleIds.Count > 0);
     }
 
     #endregion
@@ -169,46 +182,8 @@ public class SaveManager : Singleton<SaveManager>
         }
         catch (Exception e)
         {
-            Debug.LogError($"JSON 저장 실패. {fileName}\n{e}");
+            Debug.LogWarning($"JSON 저장 실패. {fileName}\n{e}");
             return false;
-        }
-    }
-
-    private async UniTask<T> LoadAsync<T>(
-        string fileName,
-        CancellationToken token) where T : class
-    {
-        try
-        {
-            token.ThrowIfCancellationRequested();
-
-            string path = Path.Combine(savePath, fileName);
-
-            if (!File.Exists(path))
-            {
-                return null;
-            }
-
-            string json = await File.ReadAllTextAsync(path, token);
-
-            token.ThrowIfCancellationRequested();
-
-            if (string.IsNullOrWhiteSpace(json))
-            {
-                Debug.LogError($"JSON 파일이 비어 있습니다. {fileName}");
-                return null;
-            }
-
-            return JsonConvert.DeserializeObject<T>(json);
-        }
-        catch (OperationCanceledException) when (token.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (Exception e)
-        {
-            Debug.LogError($"JSON 불러오기 실패. {fileName}\n{e}");
-            return null;
         }
     }
 

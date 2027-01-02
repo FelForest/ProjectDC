@@ -79,6 +79,7 @@ public class CartridgeBelt : MonoBehaviour
             
             // 여기에 필요한 총알 갯수가 적으면 가져오기
             bullets = await ReFillBullet(token);
+            token.ThrowIfCancellationRequested();
 
             for (int i = StartSlotIndex; i > EndSlotIndex; i--)
             {
@@ -148,6 +149,7 @@ public class CartridgeBelt : MonoBehaviour
             await UniTask.Yield(token);
         }
 
+        token.ThrowIfCancellationRequested();
         if (slot != null)
         {
             slot.transform.localPosition = targetPosition;

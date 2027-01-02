@@ -21,6 +21,7 @@ public class BattleRoom : RoomBase
     private Phase _phase;
 
     public event Action OnBattleRequested;
+    public event Action OnDefeated;
 
     public override void Enter()
     {
@@ -57,6 +58,7 @@ public class BattleRoom : RoomBase
         if (_phase == Phase.Fighting)
         {
             _phase = Phase.Defeated;
+            OnDefeated?.Invoke();
         }
     }
 

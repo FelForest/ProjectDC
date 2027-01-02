@@ -43,9 +43,11 @@ public sealed class MeleeAttackAction : IEnemyAction
         animation.OnActionTiming += ApplyEffects;
         try
         {
-            await animation.PlayAttack(token);
-            // 타격 이벤트가 없는 임시 애니메이션에서도 한 번만 적용한다.
-            ApplyEffects();
+            // 상태 진입에 성공한 공격만 누락된 타격 이벤트를 보완한다.
+            if (await animation.PlayAttack(token))
+            {
+                ApplyEffects();
+            }
         }
         finally
         {

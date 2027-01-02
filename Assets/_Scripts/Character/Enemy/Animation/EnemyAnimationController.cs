@@ -18,8 +18,21 @@ public class EnemyAnimationController : MonoBehaviour
     // 기존 Attack.anim의 타격 프레임에서 호출한다.
     public void Attack()
     {
+        if (!attackActive || _isDead || hitDelivered || animator == null ||
+            !animator.GetCurrentAnimatorStateInfo(0).IsName(attackState))
+        {
+            return;
+        }
+
+        hitDelivered = true;
         OnActionTiming?.Invoke();
     }
+    private bool attackActive;
+    private bool hitDelivered;
+    private float deathDeadline;
+    private const float EntryTimeout = 2f;
+    private const float PlaybackTimeout = 5f;
+
     private bool _isDead;
     private bool _deathCompleted;
 
@@ -39,31 +52,61 @@ public class EnemyAnimationController : MonoBehaviour
         }
     }
 
-    public async UniTask PlayAttack(CancellationToken token)
+    public async UniTask<bool> PlayAttack(CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (_isDead)
+        if (_isDead || animator == null || !animator.isActiveAndEnabled ||
+            !animator.HasState(0, Animator.StringToHash(attackState)))
         {
-            return;
-        }
-        if (animator == null || !animator.HasState(0, Animator.StringToHash(attackState)))
-        {
-            throw new InvalidOperationException("Enemy attack Animator/state is missing.");
+            Debug.LogWarning("Enemy attack state unavailable. Skipping attack.", this);
+            return false;
         }
 
-        animator.SetTrigger(attackTrigger);
+        attackActive = true;
+        hitDelivered = false;
         try
         {
-            await UniTask.WaitUntil(() => animator.GetCurrentAnimatorStateInfo(0).IsName(attackState), cancellationToken: token);
-            await UniTask.WaitUntil(() => !animator.GetCurrentAnimatorStateInfo(0).IsName(attackState)
-                || animator.GetCurrentAnimatorStateInfo(0).normalizedTime >= 1f, cancellationToken: token);
+            animator.SetTrigger(attackTrigger);
+            float deadline = Time.time + EntryTimeout;
+            while (!animator.GetCurrentAnimatorStateInfo(0).IsName(attackState))
+            {
+                if (Time.time >= deadline)
+                {
+                    Debug.LogWarning("Attack state entry timed out.", this);
+                    return false;
+                }
+                await UniTask.NextFrame(token);
+            }
+
+            deadline = Time.time + PlaybackTimeout;
+            while (animator.GetCurrentAnimatorStateInfo(0).IsName(attackState) &&
+                   animator.GetCurrentAnimatorStateInfo(0).normalizedTime < 1f)
+            {
+                if (Time.time >= deadline)
+                {
+                    Debug.LogWarning("Attack playback timed out.", this);
+                    return false;
+                }
+                await UniTask.NextFrame(token);
+            }
+
+            return !_isDead;
         }
         finally
         {
+            attackActive = false;
             if (animator != null)
             {
                 animator.ResetTrigger(attackTrigger);
             }
+        }
+    }
+
+    private void Update()
+    {
+        if (_isDead && !_deathCompleted && Time.time >= deathDeadline)
+        {
+            CompleteDeath();
         }
     }
 
@@ -81,6 +124,7 @@ public class EnemyAnimationController : MonoBehaviour
         }
         SetMoving(false);
         _isDead = true;
+        deathDeadline = Time.time + PlaybackTimeout;
         if (animator == null || !animator.HasState(0, Animator.StringToHash(deathState)))
         {
             Debug.LogWarning("Death state is not configured. Add a non-looping Death state and a CompleteDeath animation event.", this);

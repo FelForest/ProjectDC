@@ -95,6 +95,21 @@ public sealed class BattleManager : IDisposable
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
         }
+        catch (Exception e)
+        {
+            UnityEngine.Debug.LogException(e);
+            try
+            {
+                Dispose();
+            }
+            finally
+            {
+                if (GameManager.Instance != null)
+                {
+                    GameManager.Instance.RecoverToTitle(RunLoadStatus.BattleFailed);
+                }
+            }
+        }
         finally
         {
             running = false;

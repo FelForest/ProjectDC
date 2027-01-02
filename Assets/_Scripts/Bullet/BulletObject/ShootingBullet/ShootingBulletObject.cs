@@ -1,5 +1,6 @@
 using System;
 using System.Threading;
+using Cysharp.Threading.Tasks;
 using ShootingBullet;
 using UnityEngine;
 
@@ -13,6 +14,7 @@ public class ShootingBulletObject : BulletObject
     private Camera battleCamera;
     private float expiresAt;
     private bool inFlight;
+    private int lease;
     
     [SerializeField] SpriteRenderer head;
     [SerializeField] SpriteRenderer body;
@@ -34,8 +36,30 @@ public class ShootingBulletObject : BulletObject
     {
         _collision.OnBulletHit -= ApplyEffect;
         _collision.OnPenetrationExhausted -= Release;
-        // 부모 오브젝트가 외부에서 비활성화되어도 턴 대기를 해제한다.
-        NotifyCompleted();
+        if (inFlight)
+        {
+            // Unity는 비활성화 콜백 도중 재부모화를 허용하지 않는다.
+            _movement.Stop();
+            ReturnDisabledAsync(lease).Forget();
+            NotifyCompleted();
+        }
+    }
+
+    private async UniTask ReturnDisabledAsync(int disabledLease)
+    {
+        await UniTask.NextFrame();
+        if (this != null && disabledLease == lease && !inFlight)
+        {
+            Release();
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (PoolManager.Instance != null)
+        {
+            PoolManager.Instance.Unregister(this);
+        }
     }
 
     private void NotifyCompleted()
@@ -85,6 +109,7 @@ public class ShootingBulletObject : BulletObject
 
     public override void Setup(Bullet bullet)
     {
+        lease++;
         base.Setup(bullet);
         
         head.color = bullet.HeadColor;

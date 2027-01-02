@@ -52,7 +52,31 @@ public class TitleUI : UIMain
 
     private void OnNewGameClicked()
     {
-        GameManager.Instance.StartNewGame();
+        GameManager gm = GameManager.Instance;
+        if (!gm.HasRunSave)
+        {
+            gm.StartNewGame();
+            return;
+        }
+
+        UIManager.Instance.OpenPopupAsync(
+            Constants.UI.Popup.Confirm,
+            destroyCancellationToken,
+            popup => ((ConfirmPopup)popup).SetConfirmAction(OnNewGameConfirmed)
+        ).Forget();
+    }
+
+    private bool OnNewGameConfirmed()
+    {
+        GameManager gm = GameManager.Instance;
+        if (!gm.TryDiscardRun())
+        {
+            return false;
+        }
+
+        loadGameButton.interactable = false;
+        gm.StartNewGame();
+        return true;
     }
 
     private void OnLoadGameClicked()

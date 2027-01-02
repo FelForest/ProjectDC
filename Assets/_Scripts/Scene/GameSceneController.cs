@@ -11,6 +11,7 @@ public sealed class GameSceneController : SceneController
     [SerializeField] private PlayerManager playerManager;
     [SerializeField] private ModuleManager moduleManager;
     [SerializeField] private MapManager mapManager;
+    [SerializeField] private RoomManager roomManager;
 
     [Header("Creators")]
     [SerializeField] private BulletObjectCreator bulletObjectCreator;
@@ -18,6 +19,7 @@ public sealed class GameSceneController : SceneController
 
     [Header("UI")]
     [SerializeField] private PlayerHUD playerHUD;
+    [SerializeField] private GameOverUI gameOverUI;
 
     [Header("Reward")]
     [SerializeField] private RewardManager rewardManager;
@@ -37,6 +39,13 @@ public sealed class GameSceneController : SceneController
 
         RunSaveData runData = gm.RunData;
         GameDatabase database = gm.Database;
+
+        if (poolManager == null || playerManager == null || moduleManager == null ||
+            bulletObjectCreator == null || cartridgeCreator == null || mapManager == null ||
+            playerHUD == null || roomManager == null || gameOverUI == null)
+        {
+            throw new InvalidOperationException("GameScene 필수 참조가 누락되었습니다.");
+        }
 
         poolManager.Setup();
 
@@ -63,6 +72,8 @@ public sealed class GameSceneController : SceneController
             rewardSystem.Setup();
         }
 
+        roomManager.OnBattleDefeated -= HandleBattleDefeated;
+        roomManager.OnBattleDefeated += HandleBattleDefeated;
         BindSaveEvents();
 
         return UniTask.CompletedTask;
@@ -133,6 +144,7 @@ public sealed class GameSceneController : SceneController
 
         mapManager.OnBattleEntered += SaveBattleProgress;
         mapManager.OnMapProgressUpdated += SaveMapProgress;
+        mapManager.OnRunCleared += HandleRunCleared;
 
         if (rewardSystem != null)
         {
@@ -147,6 +159,7 @@ public sealed class GameSceneController : SceneController
         {
             mapManager.OnBattleEntered -= SaveBattleProgress;
             mapManager.OnMapProgressUpdated -= SaveMapProgress;
+            mapManager.OnRunCleared -= HandleRunCleared;
         }
 
         if (rewardSystem != null)
@@ -179,6 +192,8 @@ public sealed class GameSceneController : SceneController
         SaveRun(SavePoint.Map);
     }
 
+    private int checkpointRequest;
+
     private void SaveRun(
         SavePoint savePoint,
         IReadOnlyList<uint> rewardIds = null,
@@ -187,25 +202,78 @@ public sealed class GameSceneController : SceneController
     {
         GameManager gm = GameManager.Instance;
 
-        RunSaveData snapshot = RunDataFactory.CreateSnapshot(
-            gm.RunData,
-            playerManager.Player,
-            moduleManager.Modules,
-            mapManager,
-            savePoint,
-            rewardIds,
-            rewardBulletId,
-            rewardBulletPrice);
+        if (gm.RunData == null)
+        {
+            return;
+        }
+
+        int request = ++checkpointRequest;
+        RunSaveData snapshot;
+        try
+        {
+            snapshot = RunDataFactory.CreateSnapshot(
+                gm.RunData,
+                playerManager.Player,
+                moduleManager.Modules,
+                mapManager,
+                savePoint,
+                rewardIds,
+                rewardBulletId,
+                rewardBulletPrice);
+        }
+        catch (Exception e)
+        {
+            Debug.LogException(e);
+            NoticePopup.Show("Could not capture the current checkpoint.");
+            return;
+        }
+
+        if (RunSaveValidator.ValidatePath(snapshot, mapManager.CurrentMap) != RunLoadStatus.Success)
+        {
+            NoticePopup.Show("Invalid room path. Progress was not saved.");
+            return;
+        }
 
         if (!gm.SaveRun(snapshot))
         {
-            Debug.LogError(
-                $"모험 진행 상태 저장에 실패했습니다. {savePoint}");
+            RetryCheckpointAsync(gm, snapshot, request, destroyCancellationToken).Forget();
         }
+    }
+
+    private async UniTask RetryCheckpointAsync(
+        GameManager gm, RunSaveData snapshot, int request, CancellationToken token)
+    {
+        // 잠금이 풀릴 시간을 주되 이전 요청이 다음 방이나 종료된 런을 덮어쓰지 않게 한다.
+        await UniTask.Delay(100, ignoreTimeScale: true, cancellationToken: token);
+        if (request != checkpointRequest || gm == null || gm.RunData == null ||
+            gm.RunData.RunId != snapshot.RunId || gm.RunData.Revision >= snapshot.Revision)
+        {
+            return;
+        }
+
+        if (!gm.SaveRun(snapshot))
+        {
+            NoticePopup.Show("Could not save progress.\nThe previous checkpoint has been kept.");
+        }
+    }
+
+    private void HandleRunCleared()
+    {
+        gameOverUI.ShowClear(GameManager.Instance.EnterGameOver());
+    }
+
+    private void HandleBattleDefeated()
+    {
+        gameOverUI.Show(GameManager.Instance.EnterGameOver());
     }
 
     private void OnDestroy()
     {
+        if (roomManager != null)
+        {
+            roomManager.OnBattleDefeated -= HandleBattleDefeated;
+        }
+
         UnbindSaveEvents();
     }
 }

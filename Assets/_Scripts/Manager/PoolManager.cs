@@ -64,6 +64,14 @@ public sealed class PoolManager : Singleton<PoolManager>
         unsubscribe.Add(obj, () => obj.OnRelease -= ReturnToPool);
     }
 
+    public void Unregister(Component instance)
+    {
+        if (unsubscribe.Remove(instance, out var detach))
+        {
+            detach();
+        }
+    }
+
     private void OnDestroy()
     {
         foreach (var detach in unsubscribe.Values)

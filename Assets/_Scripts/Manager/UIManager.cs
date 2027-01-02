@@ -10,6 +10,10 @@ using UnityEngine.SceneManagement;
 
 public sealed class UIManager : Singleton<UIManager>
 {
+    private const int PopupBaseSortingOrder = 100;
+
+    public GameOverUI ActiveGameOverUI { get; internal set; }
+
     [SerializeField] private Camera tooltipCamera;
     [SerializeField] private Camera popupCamera;
 
@@ -22,6 +26,7 @@ public sealed class UIManager : Singleton<UIManager>
     private Scene currentUIScene;
     private readonly Stack<(string address, PopupUI popup, AsyncOperationHandle<GameObject> handle)>
         popupStack = new();
+    private readonly HashSet<string> openedPopupAddresses = new();
     private CancellationTokenSource openingPopup;
     private Scene popupScene;
 
@@ -137,21 +142,19 @@ public sealed class UIManager : Singleton<UIManager>
         return ui;
     }
 
-    public async UniTask<bool> OpenPopupAsync(string address, CancellationToken token)
+    public async UniTask<bool> OpenPopupAsync(
+        string address,
+        CancellationToken token,
+        Action<PopupUI> configure = null)
     {
         token.ThrowIfCancellationRequested();
 
-        if (openingPopup != null || string.IsNullOrWhiteSpace(address))
+        if (openingPopup != null ||
+            string.IsNullOrWhiteSpace(address) ||
+            openedPopupAddresses.Contains(address) ||
+            (address == Constants.UI.Popup.Pause && ActiveGameOverUI != null))
         {
             return false;
-        }
-
-        foreach (var entry in popupStack)
-        {
-            if (entry.address == address)
-            {
-                return false;
-            }
         }
 
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(
@@ -171,6 +174,8 @@ public sealed class UIManager : Singleton<UIManager>
             (popup, handle) = await LoadUIAsync<PopupUI>(address, popupTransform, cts.Token);
             cts.Token.ThrowIfCancellationRequested();
 
+            configure?.Invoke(popup);
+
             if (popup.TryGetComponent<Canvas>(out var canvas) && canvas.isRootCanvas)
             {
                 if (canvas.renderMode == RenderMode.ScreenSpaceCamera)
@@ -178,7 +183,7 @@ public sealed class UIManager : Singleton<UIManager>
                     canvas.worldCamera = popupCamera;
                 }
 
-                canvas.sortingOrder = popupStack.Count;
+                canvas.sortingOrder = PopupBaseSortingOrder + popupStack.Count;
             }
 
             popup.transform.SetAsLastSibling();
@@ -190,6 +195,7 @@ public sealed class UIManager : Singleton<UIManager>
             }
 
             popupStack.Push((address, popup, handle));
+            openedPopupAddresses.Add(address);
             handle = default;
 
             try
@@ -230,7 +236,7 @@ public sealed class UIManager : Singleton<UIManager>
 
     public void HandleBack()
     {
-        if (openingPopup != null)
+        if (ActiveGameOverUI != null || openingPopup != null)
         {
             return;
         }
@@ -283,6 +289,7 @@ public sealed class UIManager : Singleton<UIManager>
     private void ReleaseTopPopup()
     {
         var entry = popupStack.Pop();
+        openedPopupAddresses.Remove(entry.address);
 
         if (entry.popup != null)
         {

@@ -50,6 +50,8 @@ public static class Constants
             public const string Inventory = "UI/Popup/Inventory";
             public const string Map = "UI/Popup/Map";
             public const string Pause = "UI/Popup/Pause";
+            public const string Notice = "UI/Popup/Notice";
+            public const string Confirm = "UI/Popup/Confirm";
         }
 
         public static class Tooltip

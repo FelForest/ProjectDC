@@ -30,6 +30,7 @@ public class MapManager : Singleton<MapManager>
     public event Action<MapLayout> OnMapGenerated;
     public event Action OnBattleEntered;
     public event Action OnMapProgressUpdated;
+    public event Action OnRunCleared;
 
     public void Setup(RunSaveData runData, GameDatabase database)
     {
@@ -48,6 +49,11 @@ public class MapManager : Singleton<MapManager>
         mapData = database.GetRequiredData<MapData>(runData.MapId);
 
         GenerateMap(runData.Seed, runData.Difficulty);
+        var status = RunSaveValidator.ValidatePath(runData, CurrentMap);
+        if (status != RunLoadStatus.Success)
+        {
+            throw new RunRestoreException(status);
+        }
         RestoreProgress(runData);
     }
 
@@ -107,12 +113,6 @@ public class MapManager : Singleton<MapManager>
 
         foreach (int roomId in runData.VisitedRooms)
         {
-            if (!CurrentMap.TryGetRoomInfo(roomId, out _))
-            {
-                throw new InvalidOperationException(
-                    $"저장된 방을 찾을 수 없습니다. ID {roomId}");
-            }
-
             RecordVisit(roomId);
         }
 
@@ -246,6 +246,21 @@ public class MapManager : Singleton<MapManager>
             return;
         }
 
+        try
+        {
+            EnterSelectedRoom(info);
+        }
+        catch (Exception e)
+        {
+            Debug.LogException(e);
+            roomManager.ExitRoom();
+            GameManager.Instance.RecoverToTitle(RunLoadStatus.BattleFailed);
+        }
+    }
+
+    private void EnterSelectedRoom(RoomInfo info)
+    {
+        int roomId = info.Id;
         if (!roomManager.TryEnterRoom(info))
         {
             RefreshMap();
@@ -269,7 +284,7 @@ public class MapManager : Singleton<MapManager>
 
     private void HandleRoomCompleted(int roomId)
     {
-        if (CurrentMap == null)
+        if (CurrentMap == null || !CurrentMap.TryGetRoomInfo(roomId, out var info))
         {
             return;
         }
@@ -278,6 +293,14 @@ public class MapManager : Singleton<MapManager>
 
         RecordVisit(roomId);
         roomManager.ExitRoom();
+
+        if (info.IsBoss)
+        {
+            CloseMap();
+            OnRunCleared?.Invoke();
+            return;
+        }
+
         OpenMap();
         RefreshMap();
 

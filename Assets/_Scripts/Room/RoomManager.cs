@@ -28,6 +28,7 @@ public class RoomManager : MonoBehaviour
     public RoomBase CurrentRoom { get; private set; }
     public RoomStatus CurrentStatus { get; private set; } = RoomStatus.Ready;
     public event Action<int> OnRoomCompleted;
+    public event Action OnBattleDefeated;
 
     private void Awake()
     {
@@ -182,6 +183,10 @@ public class RoomManager : MonoBehaviour
         currentRoomObject = roomObject;
         CurrentStatus = RoomStatus.InProgress;
         room.OnCompleted += HandleRoomCompleted;
+        if (room is BattleRoom battleRoom)
+        {
+            battleRoom.OnDefeated += HandleBattleDefeated;
+        }
 
         try
         {
@@ -245,6 +250,10 @@ public class RoomManager : MonoBehaviour
 
         var room = CurrentRoom;
         room.OnCompleted -= HandleRoomCompleted;
+        if (room is BattleRoom battleRoom)
+        {
+            battleRoom.OnDefeated -= HandleBattleDefeated;
+        }
 
         if (currentRoomObject != null)
         {
@@ -255,6 +264,11 @@ public class RoomManager : MonoBehaviour
         CurrentRoom = null;
         CurrentStatus = RoomStatus.Ready;
         room.Exit();
+    }
+
+    private void HandleBattleDefeated()
+    {
+        OnBattleDefeated?.Invoke();
     }
 
     private void OnDisable()

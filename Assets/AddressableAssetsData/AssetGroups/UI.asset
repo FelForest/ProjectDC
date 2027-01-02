@@ -33,6 +33,18 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: cad778010d00468f9096e060d70897d6
+    m_Address: UI/Popup/Confirm
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid:
+  - m_GUID: 4b8a67bb7508484298389be170eb9ec5
+    m_Address: UI/Popup/Notice
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid:
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: 357318dffee197941989d8f7afd8a925, type: 2}
   m_SchemaSet:

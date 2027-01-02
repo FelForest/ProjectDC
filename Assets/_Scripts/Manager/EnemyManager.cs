@@ -48,8 +48,23 @@ public sealed class EnemyManager : IDisposable
         }
 
         // 조기 등장해도 다음 그룹의 예정 턴은 변경하지 않는다.
-        spawner.Spawn(group, this, random);
-        nextGroupIndex++;
+        int first = living.Count;
+        try
+        {
+            spawner.Spawn(group, this, random);
+            nextGroupIndex++;
+        }
+        catch
+        {
+            for (int i = living.Count - 1; i >= first; i--)
+            {
+                Enemy enemy = living[i];
+                living.RemoveAt(i);
+                enemy.OnDeath -= ReportDeath;
+                enemy.Release();
+            }
+            throw;
+        }
     }
 
     public void Spawn(EnemySpawnInfo info, Vector3 position)

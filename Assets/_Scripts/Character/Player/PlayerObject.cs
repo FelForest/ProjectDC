@@ -36,9 +36,17 @@ public class PlayerObject : Character, ITurnActor
     public void Fire(Bullet bullet)
     {
         ShootingBulletObject bulletObject = BulletObjectCreator.Instance.CreateBulletObject<ShootingBulletObject>(bullet, bulletPosition.transform);
-        bulletObject.Setup(this, battleToken);
-        bulletObject.Fire();
-        bulletController.Register(bulletObject);
+        try
+        {
+            bulletObject.Setup(this, battleToken);
+            bulletController.Register(bulletObject);
+            bulletObject.Fire();
+        }
+        catch
+        {
+            bulletObject.Release();
+            throw;
+        }
     }
 
     public async UniTask Behave(CancellationToken token)

@@ -13,10 +13,20 @@ public sealed class EnemyCreator : MonoBehaviour
             poolManager.Register(prefab, enemy);
         }
 
-        enemy.transform.SetParent(null, false);
-        enemy.transform.SetPositionAndRotation(position, prefab.transform.rotation);
-        enemy.Setup(info);
-        enemy.gameObject.SetActive(true);
-        return enemy;
+        try
+        {
+            enemy.transform.SetParent(null, false);
+            enemy.transform.SetPositionAndRotation(position, prefab.transform.rotation);
+            enemy.Setup(info);
+            enemy.gameObject.SetActive(true);
+            return enemy;
+        }
+        catch
+        {
+            // 초기화 도중 실패한 인스턴스는 다음 대여에 사용하지 않는다.
+            poolManager.Unregister(enemy);
+            Destroy(enemy.gameObject);
+            throw;
+        }
     }
 }
