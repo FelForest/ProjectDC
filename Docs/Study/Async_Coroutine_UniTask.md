@@ -385,7 +385,7 @@ Stack                      Heap
 
 ### UniTask의 실제 구현
 
-DC에 설치된 [StateMachineRunner.cs](C:/Fel/Unity/ProjectDC/Library/PackageCache/com.cysharp.unitask@360e370345b9/Runtime/CompilerServices/StateMachineRunner.cs#L128)를 확인한 결과, 내부적으로 다음과 같은 구조를 사용한다.
+DC에 설치된 [StateMachineRunner.cs](https://github.com/Cysharp/UniTask/blob/e5acc106ee196bc5a32fb14cdf2987b0f96d11e0/src/UniTask/Assets/Plugins/UniTask/Runtime/CompilerServices/StateMachineRunner.cs#L128)를 확인한 결과, 내부적으로 다음과 같은 구조를 사용한다.
 
 ```csharp
 internal sealed class AsyncUniTask<TStateMachine>
@@ -477,7 +477,7 @@ pool.TryPush(this);
 
 ### 방 선행 생성 — 프레임 분산
 
-[RoomManager.cs](C:/Fel/Unity/ProjectDC/Assets/_Scripts/Room/RoomManager.cs#L60)
+[RoomManager.cs](../../Assets/_Scripts/Room/RoomManager.cs#L60)
 
 ```csharp
 await UniTask.NextFrame(token);
@@ -487,7 +487,7 @@ await UniTask.NextFrame(token);
 
 ### 적 이동 — 조건부 대기
 
-[EnemyMovement.cs](C:/Fel/Unity/ProjectDC/Assets/_Scripts/Character/Enemy/EnemyMovement.cs#L35)
+[EnemyMovement.cs](../../Assets/_Scripts/Character/Enemy/EnemyMovement.cs#L35)
 
 ```csharp
 await UniTask.WaitUntil(
@@ -541,5 +541,5 @@ bool consumed = await action.Execute(
 - [Unity 공식 문서 — Coroutine](https://docs.unity3d.com/6000.3/Documentation/Manual/Coroutines.html)
 - [Microsoft 공식 문서 — yield](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/yield)
 - [Microsoft 공식 문서 — 변수의 수명](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/variables)
-- [UniTask 실제 소스 — StateMachineRunner.cs](C:/Fel/Unity/ProjectDC/Library/PackageCache/com.cysharp.unitask@360e370345b9/Runtime/CompilerServices/StateMachineRunner.cs)
-- [UniTask 실제 소스 — AsyncUniTaskMethodBuilder.cs](C:/Fel/Unity/ProjectDC/Library/PackageCache/com.cysharp.unitask@360e370345b9/Runtime/CompilerServices/AsyncUniTaskMethodBuilder.cs)
+- [UniTask 실제 소스 — StateMachineRunner.cs](https://github.com/Cysharp/UniTask/blob/e5acc106ee196bc5a32fb14cdf2987b0f96d11e0/src/UniTask/Assets/Plugins/UniTask/Runtime/CompilerServices/StateMachineRunner.cs)
+- [UniTask 실제 소스 — AsyncUniTaskMethodBuilder.cs](https://github.com/Cysharp/UniTask/blob/e5acc106ee196bc5a32fb14cdf2987b0f96d11e0/src/UniTask/Assets/Plugins/UniTask/Runtime/CompilerServices/AsyncUniTaskMethodBuilder.cs)

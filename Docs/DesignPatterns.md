@@ -1,20 +1,20 @@
 # DeadCylinder에서 사용한 디자인 패턴
 
-현재 소스에서 패턴을 확인할 수 있는 메서드와 호출 경로를 정리했다. 코드 블록은 해당 메서드의 일부를 발췌했다.
+패턴별 호출 경로를 정리했다. 5절은 리팩토링 전 사례다. 현재 실행 흐름은 [시스템별 기술 문서](README.md)에서 확인할 수 있다.
 
 | 진입점 | 패턴 | 코드에서 확인할 책임 |
 |---|---|---|
 | [Enemy.Act()](#enemy) | Strategy, Command | 행동을 고르는 규칙과 선택한 행동의 실행 |
 | [EnemyManager.ReportDeath()](#death) | Observer | 적 사망 통지와 전투 승리 판단 |
 | [RoomManager.TryEnterRoom()](#room) | 등록 기반 Factory | 방 종류에 맞는 객체 생성과 초기화 |
-| [Player.Fire()](#fire) | Singleton, Factory | 생성기 접근과 발사체 프리팹 선택 |
-| [Character.Awake()](#character) | Template Method | 캐릭터 공통 초기화 순서와 종류별 확장 단계 |
+| [PlayerObject.Fire()](#fire) | Singleton, Factory | 생성기 접근과 발사체 프리팹 선택 |
+| [이전 Character.Awake()](#character) | 과거 Template Method | 캐릭터 공통 초기화 순서와 종류별 확장 단계 |
 | [Bullet.SetModule()](#bullet) | 객체 합성, 데이터 주도 설계, Command | 총알 효과 구성과 명중 시 실행 |
 
 <a id="enemy"></a>
 ## 1. Enemy.Act()에서 근접 적이 이동하고 공격하기
 
-[Enemy.Act()](../Assets/_Scripts/Character/Enemy/Enemy.cs#L113)는 행동권을 관리한다. 한 번의 시도에서 행동을 고르고 실행하는 부분은 다음과 같다.
+[Enemy.Act()](../Assets/_Scripts/Character/Enemy/Enemy.cs#L148)는 행동권을 관리한다. 한 번의 시도에서 행동을 고르고 실행하는 부분은 다음과 같다.
 
 ```csharp
 var action = controller.Select(this, target);
@@ -109,9 +109,9 @@ return factory.TryCreate(info, out var room) && TryEnterRoom(room);
 - **단점** — 새 `RoomType`을 추가해도 등록 누락을 컴파일러가 잡지 못한다. 누락된 방은 실행 중 `TryCreate()`에서 `false`를 반환하므로 입장 실패 원인을 찾을 때 등록부를 확인해야 한다.
 
 <a id="fire"></a>
-## 4. Player.Fire()에서 총알을 발사체로 표현하기
+## 4. PlayerObject.Fire()에서 총알을 발사체로 표현하기
 
-[Player.Fire()](../Assets/_Scripts/Character/Player/Player.cs#L35)에서는 한 줄에 두 패턴이 나타난다.
+[PlayerObject.Fire()](../Assets/_Scripts/Character/Player/PlayerObject.cs#L36)에서는 한 줄에 두 패턴이 나타난다.
 
 ```csharp
 ShootingBulletObject bulletObject = BulletObjectCreator.Instance.CreateBulletObject<ShootingBulletObject>(bullet, bulletPosition.transform);
@@ -120,9 +120,9 @@ bulletObject.Fire();
 ```
 
 - **Singleton(싱글톤)** — `Instance`는 어떤 생성기를 사용하는지 결정한다. [Singleton<T>.Setup()](../Assets/_Scripts/General/Singleton.cs)은 정적 참조를 설정하고, 다른 인스턴스가 이미 등록되어 있으면 중복 오브젝트를 파괴한다.
-- **Factory(팩토리)** — `CreateBulletObject<T>()`는 어떤 프리팹을 생성할지 결정한다. [BulletObjectCreator](../Assets/_Scripts/Creator/BulletObjectCreator.cs)는 요청한 타입으로 프리팹을 찾고 복제한 뒤 부모, 총알 데이터, 위치를 설정한다. 이후 플레이어가 발사 주체와 전투 취소 토큰을 전달하고 발사한다.
+- **Factory(팩토리)** — `CreateBulletObject<T>()`는 어떤 프리팹을 생성할지 결정한다. [BulletObjectCreator](../Assets/_Scripts/Creator/BulletObjectCreator.cs)는 요청한 타입으로 프리팹을 찾고 풀에서 대여하거나 복제한 뒤 부모, 총알 데이터, 위치를 설정한다. 이후 플레이어가 발사 주체와 전투 취소 토큰을 전달하고 발사한다.
 
-[CartridgeSlot](../Assets/_Scripts/CartridgeBelt/CartridgeSlot.cs)도 같은 생성기에 `CartridgeBulletObject`를 요청한다. 이때 새로 생성되는 것은 표현 오브젝트다. [BulletObject.Setup()](../Assets/_Scripts/Bullet/BulletObject/BulletObject.cs)은 전달받은 `Bullet` 참조를 보관한다.
+[CartridgeSlot](../Assets/_Scripts/CartridgeBelt/CartridgeSlot.cs)도 같은 생성기에 `CartridgeBulletObject`를 요청한다. 이때 생성하거나 재사용하는 대상은 표현 오브젝트다. [BulletObject.Setup()](../Assets/_Scripts/Bullet/BulletObject/BulletObject.cs)은 전달받은 `Bullet` 참조를 보관한다.
 
 ### 발사체 생성에서 Singleton과 Factory가 맡는 책임
 
@@ -138,12 +138,16 @@ bulletObject.Fire();
 - **선택 이유** — 같은 `Bullet`을 카트리지, 약실, 발사체에서 서로 다른 프리팹으로 표시한다.
 - **해결한 문제** — 타입별 프리팹 조회, 복제, 부모 지정과 데이터 연결을 `CreateBulletObject<T>()` 한 곳에 모았다.
 - **장점** — 프리팹 참조를 교체하거나 공통 배치 방식을 바꿀 때 각 호출부를 수정할 필요가 없다.
-- **단점** — 요청한 타입이 등록되지 않으면 생성기가 `null`을 반환한다. 현재 `Player.Fire()`는 바로 `Setup()`을 호출하므로 등록 누락이 발사 시점의 예외로 이어질 수 있다.
+- **단점** — 요청한 타입이 등록되지 않으면 생성기가 `null`을 반환한다. 현재 `PlayerObject.Fire()`는 바로 `Setup()`을 호출하므로 등록 누락이 발사 시점의 예외로 이어질 수 있다.
 
 <a id="character"></a>
-## 5. Character.Awake()에서 캐릭터별 초기화 확장하기
+## 5. 캐릭터 초기화의 변경 이력
 
-**Template Method(템플릿 메서드)** — [Character.Awake()](../Assets/_Scripts/Character/Character.cs)는 캐릭터 데이터 검증을 마친 뒤 다음 순서를 고정한다.
+현재는 [PlayerObject.Setup](../Assets/_Scripts/Character/Player/PlayerObject.cs)과 [Enemy.Setup](../Assets/_Scripts/Character/Enemy/Enemy.cs)이 [Character.SetupCharacter](../Assets/_Scripts/Character/Character.cs)를 호출한다. [스탯 수명과 구독 관리](Combat/CharacterAndStat.md)에서 두 경로를 비교한다. 아래는 과거 설계이며 현재 구현의 패턴 사례에서 제외한다.
+
+### 이전 Character.Awake() 구조
+
+**Template Method(템플릿 메서드)** — `Character.Awake()`는 캐릭터 데이터 검증을 마친 뒤 다음 순서를 고정한다.
 
 ```csharp
 Stat = GetComponent<StatComponent>();
@@ -156,8 +160,8 @@ Initialize();
 
 | 구현 | 추가로 수행하는 작업 |
 |---|---|
-| [Player.Initialize()](../Assets/_Scripts/Character/Player/Player.cs#L47) | 시작 총알 세트를 확인하고 전투용 총알 더미를 준비한다. |
-| [Enemy.Initialize()](../Assets/_Scripts/Character/Enemy/Enemy.cs) | 행동 및 애니메이션 컨트롤러를 찾고 이동과 버프 컴포넌트를 준비한다. |
+| `Player.Initialize()` | 시작 총알 세트를 확인하고 전투용 총알 더미를 준비한다. |
+| `Enemy.Initialize()` | 행동 및 애니메이션 컨트롤러를 찾고 이동과 버프 컴포넌트를 준비한다. |
 
 `Enemy.Act()`의 전략 패턴과 비교하면 차이가 보인다. 초기화는 상속받은 클래스가 특정 단계를 재정의하고, 행동 선택은 프리팹에 연결한 별도 객체가 담당한다.
 
@@ -182,7 +186,7 @@ Initialize();
 
 ### 객체 합성(Composition)으로 총알 기능 구성하기
 
-[Bullet.Rebuild()](../Assets/_Scripts/Bullet/Bullet.cs#L60)는 장착 상태가 바뀔 때마다 이전 결과를 지우고 현재 슬롯을 순서대로 읽는다.
+[Bullet.Rebuild()](../Assets/_Scripts/Bullet/Bullet.cs#L73)는 장착 상태가 바뀔 때마다 이전 결과를 지우고 현재 슬롯을 순서대로 읽는다.
 
 ```csharp
 void Rebuild()
